@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аниме-Драфт: Roblox Edition</title>
+<style>
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --bg:#050810;--panel:#0d1420;--panel2:#131e2f;--line:#2d3d55;
+ --common:#a7b2c2;--rare:#50b9ff;--epic:#bd72ff;--legend:#ffd36a;--mythic:#ff4eac;
+ --str:#ff6868;--dur:#ffb45c;--agi:#57e6b5;--int:#62baff;--aura:#d28aff;
+ --gold:#ffd36a;--text:#f4f6fb;--muted:#8a9bb2;
+ --font-display:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+ --font-body:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+html,body{min-height:100%;width:100%;overflow-x:hidden}
+body{
+ font-family:var(--font-body);color:var(--text);min-height:100vh;
+ background:#050810;user-select:none;position:relative;
+ font-weight:500;letter-spacing:0;
+}
+/* ==== AURORA BACKGROUND ==== */
+body:before{
+ content:"";position:fixed;inset:-30%;pointer-events:none;z-index:-3;
+ background:
+  radial-gradient(circle at 20% 30%,rgba(124,53,255,.35),transparent 42%),
+  radial-gradient(circle at 80% 70%,rgba(255,78,172,.28),transparent 42%),
+  radial-gradient(circle at 50% 50%,rgba(80,185,255,.22),transparent 55%),
+  radial-gradient(circle at 15% 85%,rgba(87,230,181,.15),transparent 45%);
+ filter:blur(90px);animation:aurora 24s ease-in-out infinite;
+}
+@keyframes aurora{
+ 0%,100%{transform:translate(0,0) scale(1)}
+ 25%{transform:translate(4%,-3%) scale(1.08)}
+ 50%{transform:translate(-3%,4%) scale(.96)}
+ 75%{transform:translate(3%,2%) scale(1.05)}
+}
+/* ==== GRID OVERLAY ==== */
+body:after{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;
+ background-image:
+  linear-gradient(rgba(120,170,255,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(120,170,255,.055) 1px,transparent 1px);
+ background-size:52px 52px;
+ -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 85%);
+ mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 85%);
+}
+/* ==== NOISE + VIGNETTE ==== */
+.vignette{
+ position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 50% 35%,transparent 25%,rgba(0,0,0,.82) 92%);
+}
+
+button{font:inherit;cursor:pointer}
+::selection{background:var(--gold);color:#000}
+
+/* ==== MENU ==== */
+#menu{
+ position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+ padding:30px;text-align:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 40%,rgba(5,9,16,.78),rgba(3,6,12,.98));
+ backdrop-filter:blur(10px);
+}
+#menu.hidden{display:none!important}
+#menu .hero{
+ position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+#menu h1{
+ font-family:var(--font-display);
+ font-size:clamp(44px,7.5vw,96px);font-weight:850;letter-spacing:-2px;line-height:.98;
+ background:linear-gradient(110deg,#fff 5%,#8fe7ff 25%,#bd78ff 55%,#ffb6db 80%,#ffe28a 100%);
+ background-size:200% auto;
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:titleFlow 8s ease-in-out infinite;
+ filter:drop-shadow(0 10px 50px rgba(120,90,255,.65));
+ text-transform:uppercase;
+}
+@keyframes titleFlow{
+ 0%,100%{background-position:0% center}
+ 50%{background-position:100% center}
+}
+#menu .sub{
+ font-family:var(--font-display);
+ color:#8fe7ff;font-weight:900;letter-spacing:6px;font-size:13px;
+ text-shadow:0 0 24px rgba(143,231,255,.6);
+ text-transform:uppercase;
+}
+#menu .desc{color:#c3ccda;font-size:15px;letter-spacing:.5px;max-width:640px;line-height:1.75;font-weight:500}
+#menu .rules{
+ position:relative;padding:18px 24px;border:1px solid rgba(255,211,106,.4);
+ border-radius:14px;background:
+  linear-gradient(135deg,rgba(255,211,106,.09),rgba(255,78,172,.05));
+ max-width:660px;font-size:14px;color:#e5e8ef;line-height:1.85;text-align:left;
+ box-shadow:0 0 40px rgba(255,211,106,.12),inset 0 1px 0 rgba(255,255,255,.08);
+}
+#menu .rules strong{color:var(--gold);font-weight:700}
+#menu .rules .rule-row{display:flex;gap:10px;align-items:flex-start;margin-top:6px}
+#menu .rules .rule-row:first-child{margin-top:0}
+#menu .rules .ico{font-size:18px;line-height:1.4;flex-shrink:0}
+
+#btn-start{
+ position:relative;padding:20px 56px;border:0;border-radius:14px;overflow:hidden;
+ color:#0a0a10;font-family:var(--font-display);
+ font-size:17px;font-weight:900;letter-spacing:3px;text-transform:uppercase;
+ background:linear-gradient(110deg,#ffe28a,#ffb054,#ffb054,#ffe28a);
+ background-size:200% auto;
+ box-shadow:0 14px 50px rgba(255,174,75,.55),0 0 0 1px rgba(255,255,255,.35) inset;
+ transition:.25s cubic-bezier(.16,1,.3,1);
+ animation:btnGlow 3s ease-in-out infinite,shineBtn 4s linear infinite;
+}
+@keyframes btnGlow{
+ 0%,100%{box-shadow:0 14px 50px rgba(255,174,75,.55),0 0 0 1px rgba(255,255,255,.35) inset}
+ 50%{box-shadow:0 18px 70px rgba(255,174,75,.85),0 0 0 1px rgba(255,255,255,.55) inset}
+}
+@keyframes shineBtn{
+ 0%{background-position:0% center}
+ 100%{background-position:200% center}
+}
+#btn-start:hover{transform:translateY(-4px) scale(1.02)}
+#btn-start:active{transform:translateY(0) scale(.99)}
+#btn-start::before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+ transform:translateX(-100%);animation:sweep 3s ease-in-out infinite;
+}
+@keyframes sweep{0%,60%{transform:translateX(-100%)}100%{transform:translateX(150%)}}
+#btn-start::after{
+ content:"▶";position:absolute;right:20px;top:50%;transform:translateY(-50%);
+ font-size:14px;opacity:0;transition:.25s;
+}
+#btn-start:hover::after{opacity:1;right:26px}
+
+/* ==== GAME ==== */
+#game{
+ display:none;flex-direction:column;min-height:100vh;
+ padding:16px clamp(12px,3vw,42px) 28px;gap:16px;max-width:1600px;margin:auto;
+ position:relative;
+}
+
+/* ==== TOPBAR ==== */
+.topbar{
+ display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+ padding:12px 18px;border-radius:14px;
+ background:linear-gradient(110deg,rgba(10,17,28,.85),rgba(15,25,42,.7));
+ border:1px solid rgba(120,170,255,.16);
+ box-shadow:0 8px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04);
+ backdrop-filter:blur(6px);
+}
+.topbar .title{
+ font-family:var(--font-display);font-size:12px;font-weight:900;
+ letter-spacing:5px;color:#c2d1e5;text-transform:uppercase;
+}
+.topbar .title::before{
+ content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+ background:var(--agi);margin-right:10px;vertical-align:middle;
+ box-shadow:0 0 12px var(--agi);animation:dotPulse 1.8s ease-in-out infinite;
+}
+@keyframes dotPulse{0%,100%{opacity:.6;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+
+.round-wrap{display:flex;align-items:center;gap:12px}
+.round-wrap .label{font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.progress-dots{display:flex;gap:6px;align-items:center}
+.dot{
+ width:10px;height:10px;border-radius:50%;
+ background:rgba(255,255,255,.1);
+ border:1px solid rgba(255,255,255,.15);
+ transition:.35s cubic-bezier(.16,1,.3,1);
+}
+.dot.done{background:var(--agi);border-color:var(--agi);box-shadow:0 0 10px var(--agi)}
+.dot.active{
+ background:var(--gold);border-color:var(--gold);
+ box-shadow:0 0 16px var(--gold),0 0 4px #fff inset;
+ transform:scale(1.35);
+}
+
+.topbar .phase{
+ padding:9px 18px;border-radius:10px;font-family:var(--font-display);
+ font-weight:900;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+ background:rgba(87,230,181,.12);border:1px solid rgba(87,230,181,.55);color:var(--agi);
+ box-shadow:0 0 20px rgba(87,230,181,.2);
+ transition:.3s;
+}
+.topbar .phase.enemy{background:rgba(255,78,172,.12);border-color:rgba(255,78,172,.6);color:var(--mythic);box-shadow:0 0 20px rgba(255,78,172,.22)}
+.topbar .phase.battle{background:rgba(255,211,106,.13);border-color:rgba(255,211,106,.65);color:var(--gold);box-shadow:0 0 20px rgba(255,211,106,.28);animation:phasePulse 1.2s ease-in-out infinite}
+@keyframes phasePulse{
+ 0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(255,211,106,.28)}
+ 50%{transform:scale(1.05);box-shadow:0 0 32px rgba(255,211,106,.55)}
+}
+
+/* ==== POOL AREA ==== */
+#pool-area{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) 160px minmax(0,1fr);
+ align-items:center;gap:clamp(10px,2vw,30px);
+ min-height:520px;padding:32px clamp(12px,3vw,42px) 26px;border-radius:24px;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 50% 100%,rgba(255,159,68,.14),transparent 55%),
+  radial-gradient(ellipse at 50% 0%,rgba(120,80,255,.12),transparent 45%),
+  linear-gradient(160deg,rgba(10,17,28,.9),rgba(8,14,24,.75));
+ border:1px solid rgba(120,170,255,.2);
+ box-shadow:
+  0 30px 90px rgba(0,0,0,.55),
+  inset 0 1px 0 rgba(255,255,255,.06),
+  inset 0 0 120px rgba(90,140,255,.05);
+}
+#pool-area::before{
+ content:"";position:absolute;inset:-2px;pointer-events:none;border-radius:24px;
+ background:conic-gradient(from 0deg at 50% 50%,transparent 0deg,rgba(255,211,106,.3) 45deg,transparent 90deg,transparent 270deg,rgba(189,114,255,.3) 315deg,transparent 360deg);
+ -webkit-mask:radial-gradient(ellipse at center,transparent 30%,#000 70%);
+ mask:radial-gradient(ellipse at center,transparent 30%,#000 70%);
+ animation:borderSpin 20s linear infinite;opacity:.55;
+}
+@keyframes borderSpin{to{transform:rotate(360deg)}}
+
+/* background radial beams */
+#pool-area .beam{
+ position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;pointer-events:none;
+ background:conic-gradient(from 0deg,rgba(255,211,106,.08),transparent 15deg,transparent 45deg,rgba(255,78,172,.08),transparent 60deg,transparent 90deg,rgba(80,185,255,.08),transparent 105deg);
+ -webkit-mask:radial-gradient(circle at center,transparent 20%,#000 55%,transparent 90%);
+ mask:radial-gradient(circle at center,transparent 20%,#000 55%,transparent 90%);
+ transform:translate(-50%,-50%);animation:beamRotate 60s linear infinite;
+}
+
+@keyframes beamRotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+#pool-area .label{
+ position:absolute;top:18px;left:26px;z-index:3;
+ font-family:var(--font-display);font-size:10px;color:#a8b8cb;
+ letter-spacing:4px;text-transform:uppercase;font-weight:900;
+ padding:6px 12px;border-radius:6px;
+ background:rgba(5,9,16,.7);border:1px solid rgba(120,170,255,.18);
+ backdrop-filter:blur(4px);
+}
+#pool{
+ grid-column:1;display:flex;justify-content:center;align-items:center;
+ min-height:440px;perspective:1400px;z-index:2;position:relative;
+}
+/* Карточка соперника занимает правую колонку и не сжимает твою карточку. */
+#enemy-pool{
+ grid-column:3;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:12px;min-height:440px;min-width:0;perspective:1400px;z-index:2;position:relative;
+ color:var(--muted);font-size:13px;text-align:center;
+}
+.opponent-caption{
+ font-family:var(--font-display);font-size:10px;font-weight:900;letter-spacing:3px;
+ color:#ff9aaa;text-transform:uppercase;text-align:center;
+}
+#pool-area::after{
+ content:"VS";
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%) rotate(-7deg);
+ font-family:var(--font-display);font-size:clamp(64px,9vw,130px);font-weight:900;font-style:italic;
+ letter-spacing:-8px;
+ background:linear-gradient(180deg,#ffe28a,#ff8a2a);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 16px #ff8a2a) drop-shadow(0 0 40px rgba(255,113,35,.7));
+ z-index:1;pointer-events:none;
+ animation:vsPulse 2.6s ease-in-out infinite;
+}
+@keyframes vsPulse{
+ 0%,100%{transform:translate(-50%,-50%) rotate(-7deg) scale(1);filter:drop-shadow(0 0 16px #ff8a2a) drop-shadow(0 0 40px rgba(255,113,35,.7))}
+ 50%{transform:translate(-50%,-50%) rotate(-5deg) scale(1.05);filter:drop-shadow(0 0 24px #ff8a2a) drop-shadow(0 0 80px rgba(255,113,35,.95))}
+}
+
+/* ==== POOL CARD ==== */
+.pool-card{
+ --mx:50%;--my:50%;
+ position:relative;width:min(100%,340px);height:450px;
+ border:3px solid var(--rare);border-radius:20px;overflow:hidden;
+ display:flex;flex-direction:column;justify-content:flex-end;gap:5px;
+ padding:0 18px 16px;
+ background:linear-gradient(180deg,#26394c,#111b29 65%,#070d15);
+ box-shadow:
+  0 25px 70px rgba(0,0,0,.7),
+  0 0 30px rgba(80,185,255,.28),
+  inset 0 1px 0 rgba(255,255,255,.15);
+ isolation:isolate;
+ animation:cardDrop .6s cubic-bezier(.2,.9,.2,1) both,cardFloat 6s ease-in-out infinite;
+ z-index:2;transition:box-shadow .3s;
+ will-change:transform;
+}
+@keyframes cardFloat{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-6px)}
+}
+.pool-card::before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,rgba(4,9,16,.02) 10%,rgba(4,9,16,.10) 38%,rgba(4,9,16,.96) 100%);
+}
+/* Holo shine */
+.pool-card .holo{
+ position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:
+  radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.35),transparent 45%),
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);
+ mix-blend-mode:overlay;opacity:0;transition:opacity .35s;
+}
+.pool-card:hover .holo{opacity:1}
+.pool-card.waiting{
+ box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 40px rgba(255,211,106,.45),0 25px 70px #000;
+}
+.pool-card.bot-card{border-color:#ff657b;filter:saturate(.88)}
+.pool-card.no-image .character-portrait{display:none}
+.pool-card.no-image{background:linear-gradient(160deg,var(--anime-glow,#3a5a80) 0%,#0a1220 100%)!important}
+
+.character-portrait{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ z-index:0;opacity:.98;background:radial-gradient(circle at 50% 35%,#426b93,#101722 70%);
+ display:block;
+}
+.card-initials{
+ display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ font-family:var(--font-display);font-size:120px;line-height:1;z-index:1;
+ font-weight:900;letter-spacing:-6px;color:rgba(255,255,255,.10);
+ text-shadow:0 6px 30px rgba(0,0,0,.6);pointer-events:none;
+}
+.pool-card.no-image .card-initials{display:block}
+
+.rarity-badge{
+ position:absolute;top:14px;left:14px;z-index:3;padding:6px 11px;border-radius:6px;
+ background:rgba(5,9,16,.88);backdrop-filter:blur(6px);
+ font-family:var(--font-display);font-size:10px;font-weight:900;
+ letter-spacing:1.5px;text-transform:uppercase;
+ border:1px solid rgba(255,255,255,.12);
+}
+.rarity-common{color:#d5deeb}.rarity-rare{color:#75d0ff}.rarity-epic{color:#d39aff}
+.rarity-legendary{color:#ffe18a;text-shadow:0 0 12px rgba(255,211,106,.6)}
+.rarity-mythic{color:#ff82c6;text-shadow:0 0 12px rgba(255,78,172,.7)}
+
+.hidden-badge{
+ position:absolute;top:14px;right:14px;z-index:3;
+ padding:6px 11px;border-radius:6px;
+ background:rgba(10,15,24,.9);border:1px solid rgba(255,255,255,.16);
+ color:#9fb0c5;font-family:var(--font-display);font-size:10px;font-weight:900;
+ letter-spacing:1.4px;backdrop-filter:blur(4px);
+ display:flex;align-items:center;gap:5px;
+}
+.hidden-badge .lock{font-size:11px;opacity:.7}
+
+.p-anime{
+ position:relative;z-index:2;
+ font-family:var(--font-display);font-size:10px;font-weight:900;
+ letter-spacing:2.5px;text-transform:uppercase;
+ color:#b9c9dc;text-shadow:0 2px 8px #000;
+}
+.p-name{
+ position:relative;z-index:2;
+ font-family:var(--font-display);font-size:clamp(22px,2.4vw,32px);line-height:1.08;
+ font-weight:900;text-transform:uppercase;
+ text-shadow:0 3px 16px #000,0 1px 2px #000;
+ letter-spacing:-.5px;
+}
+
+/* ==== SQUADS ==== */
+.squads{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.squad{
+ padding:18px 20px;border-radius:18px;
+ background:linear-gradient(160deg,rgba(12,20,32,.85),rgba(8,14,24,.75));
+ border:1px solid rgba(120,170,255,.16);
+ box-shadow:0 14px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);
+ backdrop-filter:blur(6px);
+ min-width:0;position:relative;overflow:hidden;
+}
+.squad.player{border-color:rgba(143,231,255,.28)}
+.squad.enemy{border-color:rgba(255,130,151,.28)}
+.squad::before{
+ content:"";position:absolute;top:0;left:0;right:0;height:2px;
+ background:linear-gradient(90deg,transparent,var(--agi),transparent);
+ opacity:.4;
+}
+.squad.enemy::before{background:linear-gradient(90deg,transparent,var(--mythic),transparent)}
+
+.squad h3{
+ font-family:var(--font-display);font-size:11px;letter-spacing:3px;
+ font-weight:900;margin-bottom:14px;color:#8fe7ff;
+ text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+.squad.enemy h3{color:#ff8297}
+
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+@media(max-width:900px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{
+ position:relative;min-height:120px;border:1px solid rgba(120,170,255,.18);
+ border-radius:12px;overflow:hidden;padding:9px;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ background:linear-gradient(145deg,rgba(25,38,55,.7),rgba(10,17,28,.9));
+ transition:.3s cubic-bezier(.16,1,.3,1);
+}
+.slot::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 50% 50%,rgba(255,211,106,.08),transparent 70%);
+ opacity:0;transition:.3s;
+}
+.slot-name{
+ font-family:var(--font-display);font-size:9px;letter-spacing:1.5px;
+ color:#9eafc3;text-transform:uppercase;font-weight:900;
+}
+.slot-value{font-family:var(--font-display);font-size:28px;font-weight:900;color:#3a4a60}
+.slot.drop-target{
+ cursor:pointer;border:1.5px dashed rgba(255,211,106,.7);
+ background:rgba(255,211,106,.06);
+ box-shadow:inset 0 0 24px rgba(255,211,106,.09);
+ animation:slotHint 2s ease-in-out infinite;
+}
+@keyframes slotHint{
+ 0%,100%{box-shadow:inset 0 0 24px rgba(255,211,106,.09)}
+ 50%{box-shadow:inset 0 0 36px rgba(255,211,106,.22)}
+}
+.slot.drop-target:hover{
+ transform:translateY(-5px) scale(1.02);border-style:solid;
+ background:rgba(255,211,106,.16);box-shadow:0 10px 30px rgba(255,211,106,.28),inset 0 0 24px rgba(255,211,106,.2);
+ animation:none;
+}
+.slot.drop-target:hover::before{opacity:1}
+.slot.drop-target .slot-value{color:var(--gold);opacity:.45}
+.slot.filled{background:#0d1724;border-width:1px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.slot.just-placed{animation:slotPlaced .6s cubic-bezier(.16,1,.3,1)}
+@keyframes slotPlaced{
+ 0%{transform:scale(.7) rotate(-4deg);opacity:.2}
+ 60%{transform:scale(1.06) rotate(1deg);opacity:1}
+ 100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+
+.mini-card{
+ position:relative;width:100%;height:82px;display:flex;flex-direction:column;
+ justify-content:flex-end;align-items:center;gap:2px;overflow:hidden;border-radius:7px;
+}
+.mini-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.mc-initials{
+ display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ font-family:var(--font-display);font-size:30px;line-height:1;font-weight:900;
+ letter-spacing:-1px;color:rgba(255,255,255,.14);z-index:1;pointer-events:none;
+}
+.mini-card.no-image .mc-initials{display:block}
+.mini-card.no-image .mini-portrait{display:none}
+.mini-card.no-image{background:linear-gradient(145deg,#1a2a3a,#0a1220)!important}
+.mc-name{
+ position:relative;z-index:1;font-size:11px;font-weight:700;
+ text-shadow:0 2px 6px #000,0 1px 2px #000;text-align:center;
+ padding-bottom:3px;letter-spacing:.3px;line-height:1.15;
+}
+
+/* ==== RESULT ==== */
+#battle-result{
+ display:none;position:fixed;inset:0;z-index:250;
+ align-items:center;justify-content:center;flex-direction:column;
+ gap:16px;padding:26px;overflow-y:auto;
+ background:radial-gradient(ellipse at 50% 40%,rgba(12,20,32,.96),rgba(3,6,12,.99));
+ backdrop-filter:blur(20px);
+ animation:overlayFade .5s ease-out;
+}
+@keyframes overlayFade{from{opacity:0}to{opacity:1}}
+#battle-result h2{
+ font-family:var(--font-display);font-size:clamp(40px,7vw,76px);font-weight:900;
+ text-transform:uppercase;letter-spacing:2px;
+ color:var(--gold);
+ text-shadow:
+  0 0 20px rgba(255,211,106,.7),
+  0 0 60px rgba(255,211,106,.4),
+  0 4px 0 #8a5a20;
+ animation:titleBoom .8s cubic-bezier(.16,1.5,.3,1) both;
+}
+@keyframes titleBoom{
+ 0%{transform:scale(.3) rotate(-8deg);opacity:0}
+ 60%{transform:scale(1.1) rotate(2deg);opacity:1}
+ 100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+#battle-result.lose h2{
+ color:var(--mythic);
+ text-shadow:0 0 20px rgba(255,78,172,.7),0 0 60px rgba(255,78,172,.4),0 4px 0 #6a1845;
+}
+
+#result-lines{width:min(760px,96vw);display:flex;flex-direction:column;gap:9px}
+.result-line{
+ display:grid;grid-template-columns:115px 1fr 44px;align-items:center;gap:12px;
+ padding:13px 16px;border-radius:11px;
+ background:linear-gradient(110deg,rgba(20,30,45,.9),rgba(15,22,34,.85));
+ border:1px solid rgba(80,100,140,.3);
+ box-shadow:0 4px 20px rgba(0,0,0,.25);
+ opacity:0;transform:translateY(18px);
+ transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1),border-color .3s;
+}
+.result-line.show{opacity:1;transform:translateY(0)}
+.result-line.win{border-color:rgba(87,230,181,.55);box-shadow:0 4px 20px rgba(87,230,181,.18),inset 0 0 20px rgba(87,230,181,.06)}
+.result-line.lose{border-color:rgba(255,101,123,.55);box-shadow:0 4px 20px rgba(255,101,123,.18),inset 0 0 20px rgba(255,101,123,.06)}
+.result-line .stat{
+ font-family:var(--font-display);font-size:12px;font-weight:900;
+ text-transform:uppercase;letter-spacing:1.5px;
+}
+.result-line .vals{
+ font-size:14px;font-weight:600;line-height:1.45;
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.result-line .vals .side-a{color:#8fe7ff}
+.result-line .vals .side-b{color:#ff8297}
+.result-line .vals .vs-mini{opacity:.4;font-size:11px;font-weight:900;letter-spacing:1px}
+.result-line .vals .rr{
+ font-family:var(--font-display);font-size:10px;font-weight:900;
+ color:var(--gold);opacity:.9;letter-spacing:.5px;
+ padding:1px 5px;border-radius:4px;background:rgba(255,211,106,.1);
+}
+.winner-badge{text-align:center;font-size:20px;line-height:1}
+
+#total-rating-block{
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
+ padding:22px 26px;border-radius:16px;margin-top:12px;
+ background:
+  linear-gradient(110deg,rgba(80,185,255,.16),rgba(180,120,255,.1),rgba(255,78,172,.16));
+ border:1px solid rgba(255,255,255,.22);
+ box-shadow:0 12px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);
+ opacity:0;transform:translateY(20px);
+ transition:.6s cubic-bezier(.16,1,.3,1);
+ position:relative;overflow:hidden;
+}
+#total-rating-block.show{opacity:1;transform:translateY(0)}
+#total-rating-block::before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+ animation:blockShimmer 3s linear infinite;
+}
+@keyframes blockShimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#total-rating-block .side{text-align:center;position:relative;z-index:1}
+#total-rating-block .side .who{
+ font-family:var(--font-display);font-size:10px;letter-spacing:2.5px;
+ font-weight:900;margin-bottom:6px;text-transform:uppercase;
+}
+#total-rating-block .side .num{
+ font-family:var(--font-display);font-size:clamp(30px,5.5vw,48px);
+ font-weight:900;line-height:1;letter-spacing:-2px;
+}
+#total-rating-block .side.player-side .who{color:#8fe7ff}
+#total-rating-block .side.player-side .num{color:var(--gold);text-shadow:0 0 30px rgba(255,211,106,.6)}
+#total-rating-block .side.enemy-side .who{color:#ff8297}
+#total-rating-block .side.enemy-side .num{color:var(--mythic);text-shadow:0 0 30px rgba(255,78,172,.6)}
+#total-rating-block .vs-mark{
+ font-family:var(--font-display);font-size:22px;font-weight:900;
+ color:#8b95a5;font-style:italic;letter-spacing:2px;z-index:1;
+}
+
+#result-verdict{
+ text-align:center;font-size:16px;font-weight:700;
+ padding:14px 22px;border-radius:11px;letter-spacing:.5px;
+ opacity:0;transform:translateY(20px) scale(.95);
+ transition:.6s cubic-bezier(.16,1.3,.3,1);
+ font-family:var(--font-display);
+}
+#result-verdict.show{opacity:1;transform:translateY(0) scale(1)}
+#result-verdict.win{
+ background:linear-gradient(110deg,rgba(87,230,181,.15),rgba(87,230,181,.06));
+ border:1px solid rgba(87,230,181,.6);color:#57e6b5;
+ box-shadow:0 0 40px rgba(87,230,181,.3),inset 0 1px 0 rgba(255,255,255,.1);
+}
+#result-verdict.lose{
+ background:linear-gradient(110deg,rgba(255,78,172,.15),rgba(255,78,172,.06));
+ border:1px solid rgba(255,78,172,.6);color:var(--mythic);
+ box-shadow:0 0 40px rgba(255,78,172,.3),inset 0 1px 0 rgba(255,255,255,.1);
+}
+#result-note{
+ text-align:center;font-size:12px;color:#8b95a5;
+ letter-spacing:1.5px;font-weight:700;
+ opacity:0;transition:.6s;
+}
+#result-note.show{opacity:1}
+
+#btn-restart{
+ margin-top:6px;position:relative;padding:16px 44px;border:0;border-radius:12px;
+ color:#0a0a10;font-family:var(--font-display);
+ font-size:14px;font-weight:900;letter-spacing:3px;text-transform:uppercase;
+ background:linear-gradient(110deg,#ffe28a,#ffb054,#ffe28a);
+ background-size:200% auto;animation:shineBtn 3s linear infinite;
+ box-shadow:0 10px 40px rgba(255,174,75,.5);
+ transition:.25s cubic-bezier(.16,1,.3,1);
+}
+#btn-restart:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 50px rgba(255,174,75,.7)}
+
+/* ==== EFFECTS ==== */
+#summon-flash{position:fixed;inset:0;z-index:200;pointer-events:none;display:none}
+#toast{
+ position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+ z-index:400;padding:13px 24px;border-radius:10px;
+ background:rgba(8,14,23,.95);border:1px solid #52647a;color:#fff;
+ font-size:14px;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.6);
+ opacity:0;transition:.3s cubic-bezier(.16,1,.3,1);pointer-events:none;
+ font-family:var(--font-display);letter-spacing:.5px;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Particle burst */
+.particle{
+ position:fixed;width:9px;height:9px;border-radius:50%;
+ pointer-events:none;z-index:500;
+ animation:particleFly 1.2s cubic-bezier(.1,.7,.4,1) forwards;
+ box-shadow:0 0 14px currentColor;
+}
+@keyframes particleFly{
+ 0%{transform:translate(0,0) scale(1);opacity:1}
+ 100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}
+}
+
+/* Confetti */
+.confetti{
+ position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;z-index:450;
+ animation:confettiFall linear forwards;
+ box-shadow:0 0 8px currentColor;
+}
+@keyframes confettiFall{
+ 0%{transform:translateY(0) rotate(0deg);opacity:1}
+ 100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+/* Rarity animations */
+.pool-card.rarity-legendary{
+ border-color:#ffd36a!important;
+ box-shadow:0 0 16px #ffd36a,0 0 50px #ff9e38aa,0 25px 75px #000;
+}
+.pool-card.rarity-legendary::after{
+ content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:1;
+ background:linear-gradient(115deg,transparent 15%,rgba(255,224,139,.32) 42%,transparent 60%);
+ background-size:220% 100%;animation:goldSweep 2.8s linear infinite;
+}
+.pool-card.rarity-mythic{
+ border-color:#ff4eac!important;
+ box-shadow:0 0 20px #ff4eac,0 0 70px #b34dffaa,0 25px 85px #000;
+ animation:cardDrop .6s cubic-bezier(.2,.9,.2,1) both,mythicPulse 2.4s ease-in-out infinite alternate;
+}
+.pool-card.rarity-mythic::after{
+ content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:1;
+ background:linear-gradient(120deg,transparent 10%,rgba(255,120,220,.4) 45%,transparent 70%);
+ background-size:220% 100%;animation:goldSweep 1.8s linear infinite;
+}
+.card-aura{
+ position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:14px;
+}
+.card-aura::before,.card-aura::after{content:"";position:absolute;inset:-30%;opacity:0}
+.rarity-legendary .card-aura::before{
+ opacity:.6;
+ background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 12deg,rgba(255,211,106,.4) 13deg 14deg,transparent 15deg 30deg);
+ animation:spinAura 18s linear infinite;
+ -webkit-mask:radial-gradient(circle,transparent 28%,#000 75%);
+ mask:radial-gradient(circle,transparent 28%,#000 75%);
+}
+.rarity-mythic .card-aura::before{
+ opacity:.75;
+ background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 8deg,rgba(255,78,172,.5) 9deg 10deg,transparent 11deg 22deg);
+ animation:spinAura 10s linear infinite;
+ -webkit-mask:radial-gradient(circle,transparent 24%,#000 78%);
+ mask:radial-gradient(circle,transparent 24%,#000 78%);
+}
+.rarity-legendary .card-aura::after,.rarity-mythic .card-aura::after{
+ opacity:.85;inset:auto;left:-20%;right:-20%;height:2px;top:35%;
+ background:linear-gradient(90deg,transparent,#fff,transparent);
+ filter:blur(1.5px);animation:energyBeam 2.4s ease-in-out infinite;
+}
+
+@keyframes goldSweep{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes spinAura{to{transform:rotate(360deg)}}
+@keyframes energyBeam{
+ 0%,100%{transform:translateY(-55px);opacity:0}
+ 50%{transform:translateY(145px);opacity:.9}
+}
+@keyframes mythicPulse{
+ from{filter:brightness(1) saturate(1.05)}
+ to{filter:brightness(1.2) saturate(1.35)}
+}
+@keyframes cardDrop{
+ from{transform:translateY(30px) rotateY(-10deg) scale(.9);opacity:0}
+ to{transform:none;opacity:1}
+}
+@keyframes flashFade{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+
+.pool-card.reveal-legendary,.pool-card.reveal-mythic{animation:legendaryReveal .9s cubic-bezier(.16,1,.3,1) both,cardFloat 6s ease-in-out infinite 1s}
+@keyframes legendaryReveal{
+ 0%{transform:scale(.75) rotateY(25deg);filter:brightness(2.2)}
+ 60%{transform:scale(1.05);filter:brightness(1.4)}
+ 100%{transform:scale(1);filter:brightness(1)}
+}
+
+/* Screen shake */
+body.shake{animation:screenShake .55s cubic-bezier(.36,.07,.19,.97)}
+@keyframes screenShake{
+ 0%,100%{transform:translate(0,0)}
+ 10%{transform:translate(-10px,-5px)}
+ 20%{transform:translate(10px,5px)}
+ 30%{transform:translate(-8px,8px)}
+ 40%{transform:translate(8px,-8px)}
+ 50%{transform:translate(-5px,-3px)}
+ 60%{transform:translate(5px,3px)}
+ 70%{transform:translate(-3px,3px)}
+ 80%{transform:translate(3px,-3px)}
+ 90%{transform:translate(-1px,1px)}
+}
+
+/* Anime glow accents */
+.pool-card.anime-naruto{--anime-glow:#ff8b38}
+.pool-card.anime-one-piece{--anime-glow:#38c9ff}
+.pool-card.anime-attack{--anime-glow:#e3e7ed}
+.pool-card.anime-demon{--anime-glow:#e85b74}
+.pool-card.anime-jujutsu{--anime-glow:#a879ff}
+.pool-card.anime-dragon{--anime-glow:#ff9e42}
+.pool-card.anime-bleach{--anime-glow:#b8d7ff}
+.pool-card.anime-chainsaw{--anime-glow:#ff553d}
+.pool-card.anime-jojo{--anime-glow:#d58cff}
+.pool-card.anime-default{--anime-glow:#8bdcff}
+.pool-card.rarity-legendary .card-aura,.pool-card.rarity-mythic .card-aura{
+ box-shadow:inset 0 0 40px var(--anime-glow,#ffd36a);
+}
+
+/* ==== RESPONSIVE ==== */
+@media(max-width:900px){
+ .topbar{flex-direction:column;align-items:stretch;gap:10px}
+ .topbar .title{text-align:center;font-size:11px}
+ .round-wrap{justify-content:center}
+ .topbar .phase{text-align:center}
+ #pool-area{grid-template-columns:1fr;min-height:520px;padding:40px 12px 20px}
+ #pool{grid-column:1;min-height:440px}
+  #enemy-pool{grid-column:1;min-height:320px}
+  #enemy-pool .pool-card{width:min(65vw,260px);height:340px}
+ .pool-card{width:min(80vw,320px);height:420px}
+ #pool-area::after{font-size:60px;left:auto;right:4%;top:50%;opacity:.7}
+ .squads{grid-template-columns:1fr}
+ .slots{gap:6px}
+ .slot{min-height:100px;padding:6px}
+ .slot-name{font-size:8px}
+}
+@media(max-width:480px){
+ .pool-card{height:400px;padding:0 14px 12px}
+ .mc-name{font-size:9px}
+ .slot{min-height:90px}
+ .p-name{font-size:20px}
+ .result-line{grid-template-columns:80px 1fr 32px;padding:10px 12px}
+ .result-line .vals{font-size:11px;gap:5px}
+ .card-initials{font-size:90px}
+ #total-rating-block{padding:16px 18px;gap:10px}
+ #total-rating-block .side .num{font-size:30px}
+ #btn-start{padding:17px 40px;font-size:15px}
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+</style>
+</head>
+<body>
+
+<div class="vignette"></div>
+<div id="summon-flash"></div>
+<div id="toast"></div>
+
+<div id="menu">
+  <div class="hero">
+    <h1>Anime Card<br>Arena</h1>
+    <div class="sub">Ultimate Character Showdown</div>
+  </div>
+  <p class="desc">Карты падают по одной. Каждый раунд получаешь нового героя — ставь его в один из 10 слотов характеристик. После 10 раундов — финальный подсчёт.</p>
+  <div class="rules">
+    <div class="rule-row"><span class="ico">🎴</span><span>У каждой карты 10 характеристик по <strong>100-балльной шкале</strong>: сила, прочность, ловкость, интеллект, аура, выносливость, техника, тактика, дистанция и воля.</span></div>
+    <div class="rule-row"><span class="ico">🙈</span><span>Во время драфта все числа <strong>скрыты</strong> — видны только имена и редкость.</span></div>
+    <div class="rule-row"><span class="ico">⭐</span><span><strong>Очки Рейтинга (РР)</strong> = сумма 10 характеристик одной карты (макс. 1000).</span></div>
+    <div class="rule-row"><span class="ico">🏆</span><span>Побеждает команда с <strong>наибольшим суммарным РР</strong>. Все цифры раскрываются только в финальном отчёте.</span></div>
+  </div>
+
+  <div id="online-panel" style="width:min(660px,94vw);padding:18px;border:1px solid rgba(80,185,255,.35);border-radius:14px;background:rgba(13,20,32,.92);text-align:left">
+    <div style="font-family:var(--font-display);font-size:13px;color:#8fe7ff;letter-spacing:2px;margin-bottom:10px">🌐 ОНЛАЙН 1 НА 1</div>
+    <input id="online-nick" maxlength="18" placeholder="ТВОЙ НИК" autocomplete="nickname" style="width:100%;margin-bottom:8px;padding:12px;border-radius:9px;border:1px solid #52647a;background:#080e18;color:white;font:700 15px var(--font-display)">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="online-create" style="flex:1;min-width:150px;padding:12px;border:1px solid #57e6b5;border-radius:9px;background:#12352f;color:#b8ffe8;font-weight:900">Создать комнату</button>
+      <input id="online-code" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off" style="flex:1;min-width:140px;padding:12px;border-radius:9px;border:1px solid #52647a;background:#080e18;color:white;text-transform:uppercase;font:700 16px var(--font-display);letter-spacing:3px">
+      <button id="online-join" style="flex:1;min-width:120px;padding:12px;border:1px solid #ff8297;border-radius:9px;background:#381725;color:#ffd2dc;font-weight:900">Войти</button>
+    </div>
+    <div id="online-status" style="margin-top:10px;color:#aab8ca;font-size:13px;line-height:1.5">Создай комнату и отправь другу код. Для онлайна нужно один раз подключить Firebase (инструкция будет после кода).</div>
+    <div id="firebase-help" style="display:none;margin-top:8px;color:#ffd36a;font-size:12px;line-height:1.5"></div>
+  </div>
+  <button id="btn-start">Играть против бота</button>
+</div>
+
+<div id="game">
+  <div class="topbar">
+    <div class="title">Anime Draft // RBLX</div>
+    <div class="round-wrap">
+      <div class="label">Раунд</div>
+      <div class="progress-dots" id="progress-dots"></div>
+    </div>
+    <div class="phase" id="phase-badge">Твой выбор</div>
+  </div>
+
+  <div id="pool-area">
+    <div class="beam"></div>
+    <div class="label" id="pool-label">Твоя карта</div>
+    <div id="pool"></div>
+    <div id="enemy-pool"></div>
+  </div>
+
+  <div class="squads">
+    <div class="squad player">
+      <h3>🧑 Твой отряд</h3>
+      <div class="slots" id="player-slots"></div>
+    </div>
+    <div class="squad enemy">
+      <h3>👹 Отряд бота</h3>
+      <div class="slots" id="enemy-slots"></div>
+    </div>
+  </div>
+
+  <div id="battle-result">
+    <h2 id="result-title">Победа</h2>
+    <div id="result-lines"></div>
+    <button id="btn-restart">Начать заново</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+// ===== ДАННЫЕ (400+, базовые 1–10, при загрузке ×10) =====
+const RAW_CHARACTERS = [
+  // Naruto (12)
+  {anime:'Naruto', name:'Наруто', en:'Naruto Uzumaki', icon:'🍥', str:9, dur:8, agi:9, int:7, aura:9},
+  {anime:'Naruto', name:'Саске', en:'Sasuke Uchiha', icon:'⚡', str:8, dur:7, agi:9, int:8, aura:8},
+  {anime:'Naruto', name:'Итачи', en:'Itachi Uchiha', icon:'🌑', str:7, dur:6, agi:8, int:10, aura:9},
+  {anime:'Naruto', name:'Сакура', en:'Sakura Haruno', icon:'🌸', str:7, dur:6, agi:7, int:8, aura:7},
+  {anime:'Naruto', name:'Какаши', en:'Kakashi Hatake', icon:'👁️', str:8, dur:7, agi:9, int:9, aura:8},
+  {anime:'Naruto', name:'Хината', en:'Hinata Hyuga', icon:'💜', str:5, dur:5, agi:7, int:7, aura:7},
+  {anime:'Naruto', name:'Джирайя', en:'Jiraiya', icon:'🐸', str:8, dur:7, agi:7, int:8, aura:9},
+  {anime:'Naruto', name:'Орочимару', en:'Orochimaru', icon:'🐍', str:8, dur:8, agi:8, int:9, aura:8},
+  {anime:'Naruto', name:'Мадара', en:'Madara Uchiha', icon:'🔥', str:9, dur:8, agi:9, int:9, aura:10},
+  {anime:'Naruto', name:'Пейн', en:'Pain', icon:'🌧️', str:8, dur:7, agi:8, int:9, aura:9},
+  {anime:'Naruto', name:'Минато', en:'Minato Namikaze', icon:'💛', str:8, dur:7, agi:10, int:8, aura:8},
+  {anime:'Naruto', name:'Гаара', en:'Gaara', icon:'🏜️', str:7, dur:9, agi:6, int:7, aura:8},
+  // One Piece (15)
+  {anime:'One Piece', name:'Луффи', en:'Monkey D. Luffy', icon:'👒', str:9, dur:9, agi:8, int:5, aura:9},
+  {anime:'One Piece', name:'Зоро', en:'Roronoa Zoro', icon:'🗡️', str:9, dur:8, agi:8, int:6, aura:8},
+  {anime:'One Piece', name:'Нами', en:'Nami', icon:'🌊', str:4, dur:4, agi:7, int:9, aura:6},
+  {anime:'One Piece', name:'Санджи', en:'Sanji', icon:'🍳', str:8, dur:7, agi:9, int:7, aura:7},
+  {anime:'One Piece', name:'Усопп', en:'Usopp', icon:'🎯', str:5, dur:5, agi:7, int:8, aura:5},
+  {anime:'One Piece', name:'Чоппер', en:'Tony Tony Chopper', icon:'🦌', str:4, dur:5, agi:6, int:8, aura:5},
+  {anime:'One Piece', name:'Робин', en:'Nico Robin', icon:'📖', str:5, dur:5, agi:6, int:9, aura:7},
+  {anime:'One Piece', name:'Фрэнки', en:'Franky', icon:'🤖', str:8, dur:9, agi:6, int:7, aura:6},
+  {anime:'One Piece', name:'Брук', en:'Brook', icon:'💀', str:6, dur:5, agi:8, int:6, aura:7},
+  {anime:'One Piece', name:'Шанкс', en:'Shanks', icon:'⚓', str:9, dur:8, agi:8, int:8, aura:9},
+  {anime:'One Piece', name:'Чёрная Борода', en:'Marshall D. Teach', icon:'🌑', str:10, dur:9, agi:7, int:7, aura:9},
+  {anime:'One Piece', name:'Эйс', en:'Portgas D. Ace', icon:'🔥', str:8, dur:7, agi:8, int:6, aura:8},
+  {anime:'One Piece', name:'Ло', en:'Trafalgar Law', icon:'🔪', str:7, dur:7, agi:8, int:9, aura:8},
+  {anime:'One Piece', name:'Кайдо', en:'Kaido', icon:'🐉', str:10, dur:10, agi:8, int:6, aura:10},
+  {anime:'One Piece', name:'Биг Мам', en:'Charlotte Linlin', icon:'🍰', str:9, dur:10, agi:6, int:7, aura:9},
+  // Attack on Titan (10)
+  {anime:'Attack on Titan', name:'Эрен', en:'Eren Yeager', icon:'👊', str:8, dur:8, agi:7, int:7, aura:8},
+  {anime:'Attack on Titan', name:'Леви', en:'Levi Ackerman', icon:'🗡️', str:7, dur:6, agi:10, int:8, aura:9},
+  {anime:'Attack on Titan', name:'Микаса', en:'Mikasa Ackerman', icon:'🧣', str:7, dur:7, agi:9, int:7, aura:7},
+  {anime:'Attack on Titan', name:'Армин', en:'Armin Arlert', icon:'📚', str:5, dur:5, agi:6, int:10, aura:7},
+  {anime:'Attack on Titan', name:'Эрвин', en:'Erwin Smith', icon:'🐎', str:7, dur:7, agi:7, int:9, aura:8},
+  {anime:'Attack on Titan', name:'Ханджи', en:'Hange Zoe', icon:'🥽', str:6, dur:6, agi:7, int:9, aura:7},
+  {anime:'Attack on Titan', name:'Райнер', en:'Reiner Braun', icon:'🛡️', str:8, dur:9, agi:6, int:6, aura:7},
+  {anime:'Attack on Titan', name:'Зик', en:'Zeke Yeager', icon:'🐒', str:8, dur:7, agi:6, int:8, aura:8},
+  {anime:'Attack on Titan', name:'Анни', en:'Annie Leonhart', icon:'💎', str:7, dur:7, agi:8, int:7, aura:7},
+  {anime:'Attack on Titan', name:'Жан', en:'Jean Kirstein', icon:'🐴', str:6, dur:6, agi:7, int:7, aura:6},
+  // Demon Slayer (12)
+  {anime:'Demon Slayer', name:'Танджиро', en:'Tanjiro Kamado', icon:'💧', str:7, dur:7, agi:8, int:7, aura:8},
+  {anime:'Demon Slayer', name:'Незуко', en:'Nezuko Kamado', icon:'🎀', str:6, dur:6, agi:7, int:4, aura:7},
+  {anime:'Demon Slayer', name:'Зеницу', en:'Zenitsu Agatsuma', icon:'⚡', str:6, dur:5, agi:9, int:4, aura:6},
+  {anime:'Demon Slayer', name:'Иносуке', en:'Inosuke Hashibira', icon:'🐗', str:8, dur:7, agi:8, int:4, aura:6},
+  {anime:'Demon Slayer', name:'Гию', en:'Giyu Tomioka', icon:'🌊', str:8, dur:7, agi:9, int:7, aura:8},
+  {anime:'Demon Slayer', name:'Синобу', en:'Shinobu Kocho', icon:'🦋', str:6, dur:5, agi:9, int:9, aura:7},
+  {anime:'Demon Slayer', name:'Ренгоку', en:'Kyojuro Rengoku', icon:'🔥', str:9, dur:8, agi:9, int:6, aura:9},
+  {anime:'Demon Slayer', name:'Музан', en:'Muzan Kibutsuji', icon:'🩸', str:9, dur:9, agi:8, int:8, aura:10},
+  {anime:'Demon Slayer', name:'Аказа', en:'Akaza', icon:'👊', str:9, dur:8, agi:8, int:7, aura:8},
+  {anime:'Demon Slayer', name:'Узуй', en:'Tengen Uzui', icon:'💎', str:8, dur:7, agi:8, int:6, aura:7},
+  {anime:'Demon Slayer', name:'Мицури', en:'Mitsuri Kanroji', icon:'💗', str:8, dur:7, agi:8, int:5, aura:7},
+  {anime:'Demon Slayer', name:'Муичиро', en:'Muichiro Tokito', icon:'🌫️', str:7, dur:6, agi:9, int:7, aura:7},
+  // Jujutsu Kaisen (12)
+  {anime:'Jujutsu Kaisen', name:'Юдзи', en:'Yuji Itadori', icon:'👊', str:8, dur:8, agi:8, int:6, aura:7},
+  {anime:'Jujutsu Kaisen', name:'Мегуми', en:'Megumi Fushiguro', icon:'🐺', str:7, dur:7, agi:8, int:8, aura:8},
+  {anime:'Jujutsu Kaisen', name:'Годжо', en:'Satoru Gojo', icon:'♾️', str:8, dur:9, agi:9, int:9, aura:10},
+  {anime:'Jujutsu Kaisen', name:'Нобара', en:'Nobara Kugisaki', icon:'🔨', str:7, dur:6, agi:7, int:8, aura:7},
+  {anime:'Jujutsu Kaisen', name:'Юта', en:'Yuta Okkotsu', icon:'💍', str:8, dur:8, agi:8, int:8, aura:9},
+  {anime:'Jujutsu Kaisen', name:'Сукуна', en:'Ryomen Sukuna', icon:'👹', str:10, dur:9, agi:9, int:9, aura:10},
+  {anime:'Jujutsu Kaisen', name:'Маки', en:'Maki Zenin', icon:'⚔️', str:8, dur:7, agi:9, int:6, aura:7},
+  {anime:'Jujutsu Kaisen', name:'Тоге', en:'Toge Inumaki', icon:'🗣️', str:6, dur:6, agi:7, int:8, aura:7},
+  {anime:'Jujutsu Kaisen', name:'Нанами', en:'Kento Nanami', icon:'💼', str:8, dur:7, agi:8, int:8, aura:7},
+  {anime:'Jujutsu Kaisen', name:'Тодзи', en:'Toji Fushiguro', icon:'🗡️', str:9, dur:8, agi:10, int:7, aura:6},
+  {anime:'Jujutsu Kaisen', name:'Кендзяку', en:'Kenjaku', icon:'🧠', str:8, dur:8, agi:8, int:10, aura:9},
+  {anime:'Jujutsu Kaisen', name:'Махорага', en:'Mahoraga', icon:'🦴', str:10, dur:9, agi:9, int:6, aura:9},
+  // My Hero Academia (15)
+  {anime:'My Hero Academia', name:'Мидория', en:'Izuku Midoriya', icon:'💚', str:8, dur:7, agi:8, int:8, aura:8},
+  {anime:'My Hero Academia', name:'Бакуго', en:'Katsuki Bakugo', icon:'💥', str:9, dur:8, agi:8, int:6, aura:8},
+  {anime:'My Hero Academia', name:'Тодороки', en:'Shoto Todoroki', icon:'❄️', str:8, dur:8, agi:7, int:7, aura:8},
+  {anime:'My Hero Academia', name:'Урарака', en:'Ochaco Uraraka', icon:'💫', str:4, dur:5, agi:7, int:7, aura:6},
+  {anime:'My Hero Academia', name:'Иида', en:'Tenya Iida', icon:'🏎️', str:6, dur:6, agi:10, int:8, aura:6},
+  {anime:'My Hero Academia', name:'Айзава', en:'Shota Aizawa', icon:'😴', str:7, dur:7, agi:9, int:8, aura:7},
+  {anime:'My Hero Academia', name:'Всемогущий', en:'All Might', icon:'💪', str:10, dur:9, agi:9, int:6, aura:10},
+  {anime:'My Hero Academia', name:'Все За Одного', en:'All For One', icon:'🎭', str:9, dur:9, agi:8, int:9, aura:10},
+  {anime:'My Hero Academia', name:'Томура', en:'Tomura Shigaraki', icon:'✋', str:9, dur:8, agi:8, int:7, aura:9},
+  {anime:'My Hero Academia', name:'Даби', en:'Dabi', icon:'🔥', str:8, dur:6, agi:7, int:7, aura:8},
+  {anime:'My Hero Academia', name:'Химико', en:'Himiko Toga', icon:'🔪', str:6, dur:5, agi:8, int:6, aura:6},
+  {anime:'My Hero Academia', name:'Мирко', en:'Mirko', icon:'🐇', str:9, dur:8, agi:10, int:5, aura:7},
+  {anime:'My Hero Academia', name:'Хоукс', en:'Hawks', icon:'🪶', str:7, dur:6, agi:10, int:8, aura:7},
+  {anime:'My Hero Academia', name:'Индевор', en:'Endeavor', icon:'🔥', str:9, dur:8, agi:7, int:6, aura:8},
+  {anime:'My Hero Academia', name:'Стейн', en:'Stain', icon:'🩸', str:8, dur:7, agi:8, int:7, aura:7},
+  // Dragon Ball (15)
+  {anime:'Dragon Ball', name:'Гоку', en:'Son Goku', icon:'🐉', str:10, dur:9, agi:10, int:5, aura:10},
+  {anime:'Dragon Ball', name:'Вегета', en:'Vegeta', icon:'👑', str:9, dur:9, agi:9, int:7, aura:9},
+  {anime:'Dragon Ball', name:'Гохан', en:'Gohan', icon:'📚', str:8, dur:7, agi:7, int:8, aura:7},
+  {anime:'Dragon Ball', name:'Пикколо', en:'Piccolo', icon:'🟢', str:8, dur:8, agi:7, int:9, aura:7},
+  {anime:'Dragon Ball', name:'Фриза', en:'Frieza', icon:'❄️', str:9, dur:8, agi:8, int:8, aura:9},
+  {anime:'Dragon Ball', name:'Селл', en:'Cell', icon:'🟩', str:9, dur:8, agi:8, int:8, aura:8},
+  {anime:'Dragon Ball', name:'Маджин Буу', en:'Majin Buu', icon:'🍬', str:9, dur:10, agi:7, int:4, aura:9},
+  {anime:'Dragon Ball', name:'Броли', en:'Broly', icon:'💚', str:10, dur:10, agi:8, int:3, aura:10},
+  {anime:'Dragon Ball', name:'Транкс', en:'Trunks', icon:'⚔️', str:8, dur:7, agi:8, int:7, aura:8},
+  {anime:'Dragon Ball', name:'Готен', en:'Goten', icon:'🧒', str:7, dur:6, agi:8, int:6, aura:6},
+  {anime:'Dragon Ball', name:'Берус', en:'Beerus', icon:'🐱', str:10, dur:9, agi:10, int:7, aura:10},
+  {anime:'Dragon Ball', name:'Вис', en:'Whis', icon:'🕊️', str:9, dur:9, agi:10, int:10, aura:10},
+  {anime:'Dragon Ball', name:'Джирен', en:'Jiren', icon:'⚡', str:10, dur:10, agi:9, int:6, aura:10},
+  {anime:'Dragon Ball', name:'Крилин', en:'Krillin', icon:'🥚', str:6, dur:6, agi:7, int:7, aura:6},
+  {anime:'Dragon Ball', name:'Тьен', en:'Tien Shinhan', icon:'👁️', str:7, dur:7, agi:7, int:6, aura:6},
+  // Death Note (5)
+  {anime:'Death Note', name:'Лайт', en:'Light Yagami', icon:'📓', str:4, dur:3, agi:6, int:10, aura:8},
+  {anime:'Death Note', name:'L', en:'L Lawliet', icon:'🍬', str:3, dur:3, agi:5, int:10, aura:7},
+  {anime:'Death Note', name:'Миса', en:'Misa Amane', icon:'💖', str:3, dur:3, agi:6, int:6, aura:6},
+  {anime:'Death Note', name:'Нир', en:'Near', icon:'🧩', str:3, dur:3, agi:5, int:10, aura:6},
+  {anime:'Death Note', name:'Мелло', en:'Mello', icon:'🍫', str:4, dur:3, agi:6, int:9, aura:6},
+  // Fullmetal Alchemist (10)
+  {anime:'Fullmetal Alchemist', name:'Эдвард', en:'Edward Elric', icon:'⚙️', str:7, dur:6, agi:7, int:9, aura:7},
+  {anime:'Fullmetal Alchemist', name:'Альфонс', en:'Alphonse Elric', icon:'🛡️', str:6, dur:9, agi:5, int:7, aura:6},
+  {anime:'Fullmetal Alchemist', name:'Рой', en:'Roy Mustang', icon:'🔥', str:7, dur:5, agi:7, int:8, aura:8},
+  {anime:'Fullmetal Alchemist', name:'Риза', en:'Riza Hawkeye', icon:'🎯', str:6, dur:6, agi:8, int:8, aura:6},
+  {anime:'Fullmetal Alchemist', name:'Скар', en:'Scar', icon:'✖️', str:8, dur:7, agi:8, int:7, aura:7},
+  {anime:'Fullmetal Alchemist', name:'Кинг Брэдли', en:'King Bradley', icon:'👁️', str:8, dur:8, agi:9, int:8, aura:8},
+  {anime:'Fullmetal Alchemist', name:'Энви', en:'Envy', icon:'🐍', str:7, dur:7, agi:7, int:7, aura:7},
+  {anime:'Fullmetal Alchemist', name:'Грид', en:'Greed', icon:'💎', str:8, dur:9, agi:7, int:6, aura:7},
+  {anime:'Fullmetal Alchemist', name:'Винри', en:'Winry Rockbell', icon:'🔧', str:3, dur:4, agi:5, int:8, aura:5},
+  {anime:'Fullmetal Alchemist', name:'Хоэнхайм', en:'Van Hohenheim', icon:'✨', str:8, dur:9, agi:7, int:9, aura:8},
+  // Hunter x Hunter (12)
+  {anime:'Hunter x Hunter', name:'Гон', en:'Gon Freecss', icon:'🎣', str:7, dur:6, agi:8, int:6, aura:7},
+  {anime:'Hunter x Hunter', name:'Киллуа', en:'Killua Zoldyck', icon:'⚡', str:8, dur:6, agi:10, int:8, aura:8},
+  {anime:'Hunter x Hunter', name:'Курапика', en:'Kurapika', icon:'⛓️', str:7, dur:6, agi:8, int:9, aura:8},
+  {anime:'Hunter x Hunter', name:'Леорио', en:'Leorio', icon:'💼', str:6, dur:6, agi:6, int:8, aura:6},
+  {anime:'Hunter x Hunter', name:'Хисока', en:'Hisoka', icon:'🃏', str:9, dur:7, agi:9, int:8, aura:9},
+  {anime:'Hunter x Hunter', name:'Чролло', en:'Chrollo Lucilfer', icon:'📖', str:8, dur:8, agi:8, int:10, aura:9},
+  {anime:'Hunter x Hunter', name:'Меруэм', en:'Meruem', icon:'🐜', str:10, dur:10, agi:9, int:9, aura:10},
+  {anime:'Hunter x Hunter', name:'Нетеро', en:'Isaac Netero', icon:'🧘', str:9, dur:7, agi:9, int:8, aura:9},
+  {anime:'Hunter x Hunter', name:'Иллуми', en:'Illumi Zoldyck', icon:'📌', str:8, dur:7, agi:8, int:8, aura:8},
+  {anime:'Hunter x Hunter', name:'Бискуит', en:'Biscuit Krueger', icon:'🍪', str:8, dur:7, agi:7, int:8, aura:7},
+  {anime:'Hunter x Hunter', name:'Рейзор', en:'Razor', icon:'🏐', str:8, dur:7, agi:7, int:6, aura:7},
+  {anime:'Hunter x Hunter', name:'Питу', en:'Neferpitou', icon:'🐈', str:9, dur:8, agi:10, int:6, aura:9},
+  // Bleach (12)
+  {anime:'Bleach', name:'Ичиго', en:'Ichigo Kurosaki', icon:'⚔️', str:9, dur:8, agi:9, int:5, aura:9},
+  {anime:'Bleach', name:'Рукия', en:'Rukia Kuchiki', icon:'❄️', str:6, dur:6, agi:7, int:7, aura:7},
+  {anime:'Bleach', name:'Бьякуя', en:'Byakuya Kuchiki', icon:'🌸', str:8, dur:7, agi:9, int:7, aura:8},
+  {anime:'Bleach', name:'Кенпачи', en:'Kenpachi Zaraki', icon:'👹', str:10, dur:9, agi:8, int:4, aura:9},
+  {anime:'Bleach', name:'Айзен', en:'Sosuke Aizen', icon:'🦋', str:9, dur:9, agi:9, int:10, aura:9},
+  {anime:'Bleach', name:'Улькиорра', en:'Ulquiorra Cifer', icon:'💚', str:8, dur:8, agi:9, int:8, aura:8},
+  {anime:'Bleach', name:'Тоширо', en:'Toshiro Hitsugaya', icon:'❄️', str:7, dur:7, agi:8, int:8, aura:7},
+  {anime:'Bleach', name:'Йоруичи', en:'Yoruichi Shihoin', icon:'🐈‍⬛', str:7, dur:7, agi:10, int:8, aura:7},
+  {anime:'Bleach', name:'Ренджи', en:'Renji Abarai', icon:'🐍', str:8, dur:7, agi:7, int:6, aura:7},
+  {anime:'Bleach', name:'Орихиме', en:'Orihime Inoue', icon:'🛡️', str:4, dur:6, agi:5, int:7, aura:7},
+  {anime:'Bleach', name:'Гриммджоу', en:'Grimmjow Jaegerjaquez', icon:'🐆', str:9, dur:8, agi:9, int:5, aura:8},
+  {anime:'Bleach', name:'Ямамото', en:'Genryusai Yamamoto', icon:'🔥', str:10, dur:9, agi:7, int:8, aura:10},
+  // Fairy Tail (10)
+  {anime:'Fairy Tail', name:'Нацу', en:'Natsu Dragneel', icon:'🔥', str:9, dur:8, agi:7, int:4, aura:8},
+  {anime:'Fairy Tail', name:'Люси', en:'Lucy Heartfilia', icon:'⭐', str:5, dur:5, agi:6, int:8, aura:6},
+  {anime:'Fairy Tail', name:'Эрза', en:'Erza Scarlet', icon:'⚔️', str:8, dur:8, agi:8, int:8, aura:8},
+  {anime:'Fairy Tail', name:'Грей', en:'Gray Fullbuster', icon:'❄️', str:8, dur:7, agi:8, int:7, aura:7},
+  {anime:'Fairy Tail', name:'Венди', en:'Wendy Marvell', icon:'💨', str:6, dur:5, agi:7, int:7, aura:7},
+  {anime:'Fairy Tail', name:'Гажил', en:'Gajeel Redfox', icon:'⚙️', str:8, dur:8, agi:7, int:6, aura:7},
+  {anime:'Fairy Tail', name:'Мираджейн', en:'Mirajane Strauss', icon:'👿', str:8, dur:7, agi:8, int:7, aura:8},
+  {anime:'Fairy Tail', name:'Макаров', en:'Makarov Dreyar', icon:'👴', str:8, dur:8, agi:6, int:8, aura:8},
+  {anime:'Fairy Tail', name:'Зереф', en:'Zeref Dragneel', icon:'🖤', str:9, dur:8, agi:7, int:10, aura:9},
+  {anime:'Fairy Tail', name:'Акнология', en:'Acnologia', icon:'🐉', str:10, dur:10, agi:9, int:6, aura:10},
+  // Sword Art Online (8)
+  {anime:'Sword Art Online', name:'Кирито', en:'Kirito', icon:'🗡️', str:8, dur:7, agi:9, int:7, aura:7},
+  {anime:'Sword Art Online', name:'Асуна', en:'Asuna Yuuki', icon:'🌹', str:7, dur:7, agi:9, int:7, aura:7},
+  {anime:'Sword Art Online', name:'Синон', en:'Sinon', icon:'🏹', str:5, dur:5, agi:8, int:7, aura:5},
+  {anime:'Sword Art Online', name:'Лифа', en:'Leafa', icon:'🍃', str:6, dur:6, agi:8, int:6, aura:6},
+  {anime:'Sword Art Online', name:'Алиса', en:'Alice Zuberg', icon:'⚔️', str:8, dur:7, agi:8, int:7, aura:7},
+  {anime:'Sword Art Online', name:'Юджио', en:'Eugeo', icon:'🌸', str:7, dur:7, agi:7, int:7, aura:6},
+  {anime:'Sword Art Online', name:'Хитклифф', en:'Heathcliff', icon:'🛡️', str:8, dur:9, agi:6, int:8, aura:7},
+  {anime:'Sword Art Online', name:'Юи', en:'Yui', icon:'💗', str:2, dur:3, agi:5, int:9, aura:6},
+  // Tokyo Ghoul (8)
+  {anime:'Tokyo Ghoul', name:'Канэки', en:'Ken Kaneki', icon:'🎭', str:8, dur:8, agi:8, int:6, aura:8},
+  {anime:'Tokyo Ghoul', name:'Тоука', en:'Touka Kirishima', icon:'🐇', str:6, dur:6, agi:8, int:5, aura:6},
+  {anime:'Tokyo Ghoul', name:'Джузо', en:'Juuzou Suzuya', icon:'🩸', str:7, dur:7, agi:7, int:5, aura:6},
+  {anime:'Tokyo Ghoul', name:'Ямари', en:'Yamori', icon:'🔨', str:8, dur:8, agi:6, int:5, aura:7},
+  {anime:'Tokyo Ghoul', name:'Хинами', en:'Hinami Fueguchi', icon:'🧒', str:5, dur:5, agi:6, int:6, aura:5},
+  {anime:'Tokyo Ghoul', name:'Цукияма', en:'Shu Tsukiyama', icon:'🌹', str:7, dur:6, agi:8, int:8, aura:6},
+  {anime:'Tokyo Ghoul', name:'Татара', en:'Tatara', icon:'🃏', str:8, dur:7, agi:7, int:6, aura:7},
+  {anime:'Tokyo Ghoul', name:'Этой', en:'Eto Yoshimura', icon:'👁️', str:9, dur:8, agi:8, int:8, aura:8},
+  // Chainsaw Man (10)
+  {anime:'Chainsaw Man', name:'Денджи', en:'Denji', icon:'🪚', str:8, dur:8, agi:7, int:4, aura:7},
+  {anime:'Chainsaw Man', name:'Макима', en:'Makima', icon:'👁️', str:7, dur:6, agi:7, int:9, aura:9},
+  {anime:'Chainsaw Man', name:'Аки', en:'Aki Hayakawa', icon:'🗡️', str:7, dur:6, agi:8, int:7, aura:6},
+  {anime:'Chainsaw Man', name:'Пауэр', en:'Power', icon:'🩸', str:6, dur:6, agi:7, int:4, aura:6},
+  {anime:'Chainsaw Man', name:'Химено', en:'Himeno', icon:'👻', str:5, dur:5, agi:7, int:7, aura:6},
+  {anime:'Chainsaw Man', name:'Кишибе', en:'Kishibe', icon:'🍺', str:8, dur:7, agi:8, int:8, aura:7},
+  {anime:'Chainsaw Man', name:'Катана', en:'Katana Man', icon:'⚔️', str:8, dur:7, agi:8, int:5, aura:7},
+  {anime:'Chainsaw Man', name:'Бомба', en:'Reze', icon:'💥', str:8, dur:7, agi:8, int:5, aura:7},
+  {anime:'Chainsaw Man', name:'Санта', en:'Santa Claus', icon:'🐺', str:8, dur:8, agi:7, int:8, aura:8},
+  {anime:'Chainsaw Man', name:'Потита', en:'Pochita', icon:'🐕', str:9, dur:9, agi:9, int:5, aura:9},
+  // Spy x Family (5)
+  {anime:'Spy x Family', name:'Аня', en:'Anya Forger', icon:'🥜', str:2, dur:3, agi:5, int:8, aura:6},
+  {anime:'Spy x Family', name:'Лойд', en:'Loid Forger', icon:'🕶️', str:6, dur:5, agi:8, int:9, aura:6},
+  {anime:'Spy x Family', name:'Йор', en:'Yor Forger', icon:'🔪', str:7, dur:6, agi:9, int:5, aura:6},
+  {anime:'Spy x Family', name:'Бонд', en:'Bond Forger', icon:'🐕', str:4, dur:5, agi:6, int:7, aura:5},
+  {anime:'Spy x Family', name:'Юрий', en:'Yuri Briar', icon:'🚔', str:6, dur:5, agi:7, int:7, aura:5},
+  // One Punch Man (12)
+  {anime:'One Punch Man', name:'Сайтама', en:'Saitama', icon:'👊', str:10, dur:10, agi:9, int:4, aura:10},
+  {anime:'One Punch Man', name:'Генос', en:'Genos', icon:'🤖', str:8, dur:8, agi:8, int:8, aura:7},
+  {anime:'One Punch Man', name:'Тацумаки', en:'Tatsumaki', icon:'🌀', str:6, dur:6, agi:8, int:7, aura:8},
+  {anime:'One Punch Man', name:'Соник', en:'Sonic', icon:'💨', str:6, dur:5, agi:10, int:6, aura:6},
+  {anime:'One Punch Man', name:'Банг', en:'Bang', icon:'🥋', str:8, dur:7, agi:9, int:7, aura:7},
+  {anime:'One Punch Man', name:'Гароу', en:'Garou', icon:'🐺', str:9, dur:8, agi:9, int:7, aura:8},
+  {anime:'One Punch Man', name:'Борос', en:'Boros', icon:'👁️', str:10, dur:9, agi:10, int:6, aura:9},
+  {anime:'One Punch Man', name:'Метал Бэт', en:'Metal Bat', icon:'⚾', str:8, dur:8, agi:7, int:6, aura:7},
+  {anime:'One Punch Man', name:'Кинг', en:'King', icon:'😱', str:3, dur:4, agi:5, int:7, aura:7},
+  {anime:'One Punch Man', name:'Фубуки', en:'Fubuki', icon:'🌪️', str:5, dur:5, agi:6, int:7, aura:6},
+  {anime:'One Punch Man', name:'Мьюмен Райдер', en:'Mumen Rider', icon:'🚲', str:3, dur:4, agi:5, int:5, aura:4},
+  {anime:'One Punch Man', name:'Зомбимен', en:'Zombieman', icon:'🧟', str:7, dur:10, agi:7, int:6, aura:6},
+  // Mob Psycho 100 (5)
+  {anime:'Mob Psycho 100', name:'Моб', en:'Shigeo Kageyama', icon:'😐', str:9, dur:8, agi:7, int:5, aura:10},
+  {anime:'Mob Psycho 100', name:'Рицу', en:'Ritsu Kageyama', icon:'⚡', str:7, dur:6, agi:7, int:6, aura:8},
+  {anime:'Mob Psycho 100', name:'Димпл', en:'Dimple', icon:'👽', str:4, dur:4, agi:6, int:9, aura:7},
+  {anime:'Mob Psycho 100', name:'Реген', en:'Arataka Reigen', icon:'💼', str:3, dur:4, agi:6, int:8, aura:5},
+  {anime:'Mob Psycho 100', name:'Теру', en:'Teruki Hanazawa', icon:'🌟', str:6, dur:6, agi:7, int:7, aura:7},
+  // Black Clover (10)
+  {anime:'Black Clover', name:'Аста', en:'Asta', icon:'🍀', str:9, dur:8, agi:8, int:4, aura:8},
+  {anime:'Black Clover', name:'Юно', en:'Yuno', icon:'🕊️', str:7, dur:7, agi:8, int:8, aura:7},
+  {anime:'Black Clover', name:'Нойель', en:'Noelle Silva', icon:'💧', str:6, dur:5, agi:7, int:7, aura:6},
+  {anime:'Black Clover', name:'Ями', en:'Yami Sukehiro', icon:'🚬', str:9, dur:8, agi:8, int:7, aura:8},
+  {anime:'Black Clover', name:'Люк', en:'Luck Voltia', icon:'⚡', str:7, dur:5, agi:9, int:6, aura:6},
+  {anime:'Black Clover', name:'Мимо', en:'Mimosa Vermillion', icon:'🌸', str:3, dur:4, agi:6, int:8, aura:6},
+  {anime:'Black Clover', name:'Финегал', en:'Finral Roulacase', icon:'🌀', str:5, dur:5, agi:7, int:8, aura:6},
+  {anime:'Black Clover', name:'Чарми', en:'Charmy Pappitson', icon:'🍗', str:7, dur:7, agi:6, int:6, aura:7},
+  {anime:'Black Clover', name:'Джулиус', en:'Julius Novachrono', icon:'⏳', str:8, dur:8, agi:8, int:10, aura:9},
+  {anime:'Black Clover', name:'Лихт', en:'Licht', icon:'🌟', str:9, dur:8, agi:9, int:7, aura:8},
+  // JoJo (12)
+  {anime:"JoJo's Bizarre Adventure", name:'Джотаро', en:'Jotaro Kujo', icon:'🌟', str:8, dur:8, agi:8, int:8, aura:9},
+  {anime:"JoJo's Bizarre Adventure", name:'Дио', en:'Dio Brando', icon:'🧛', str:8, dur:8, agi:8, int:8, aura:9},
+  {anime:"JoJo's Bizarre Adventure", name:'Джозеф', en:'Joseph Joestar', icon:'🧠', str:6, dur:5, agi:7, int:9, aura:7},
+  {anime:"JoJo's Bizarre Adventure", name:'Джорно', en:'Giorno Giovanna', icon:'🌺', str:7, dur:7, agi:8, int:8, aura:9},
+  {anime:"JoJo's Bizarre Adventure", name:'Джоске', en:'Josuke Higashikata', icon:'💎', str:8, dur:7, agi:8, int:7, aura:8},
+  {anime:"JoJo's Bizarre Adventure", name:'Джолин', en:'Jolyne Cujoh', icon:'🕸️', str:7, dur:7, agi:8, int:7, aura:8},
+  {anime:"JoJo's Bizarre Adventure", name:'Кира', en:'Yoshikage Kira', icon:'💣', str:7, dur:7, agi:7, int:9, aura:8},
+  {anime:"JoJo's Bizarre Adventure", name:'Диавolo', en:'Diavolo', icon:'⏱️', str:8, dur:7, agi:9, int:7, aura:8},
+  {anime:"JoJo's Bizarre Adventure", name:'Пуцци', en:'Enrico Pucci', icon:'📖', str:7, dur:7, agi:8, int:9, aura:9},
+  {anime:"JoJo's Bizarre Adventure", name:'Валентайн', en:'Funny Valentine', icon:'🇺🇸', str:8, dur:8, agi:7, int:8, aura:8},
+  {anime:"JoJo's Bizarre Adventure", name:'Какёин', en:'Noriaki Kakyoin', icon:'🟢', str:6, dur:6, agi:7, int:8, aura:7},
+  {anime:"JoJo's Bizarre Adventure", name:'Буччеллати', en:'Bruno Bucciarati', icon:'🤐', str:7, dur:7, agi:8, int:7, aura:7},
+  // Re:Zero (8)
+  {anime:'Re:Zero', name:'Субару', en:'Subaru Natsuki', icon:'⏰', str:4, dur:5, agi:6, int:8, aura:7},
+  {anime:'Re:Zero', name:'Эмилия', en:'Emilia', icon:'❄️', str:5, dur:6, agi:6, int:7, aura:7},
+  {anime:'Re:Zero', name:'Рем', en:'Rem', icon:'💙', str:7, dur:7, agi:8, int:6, aura:6},
+  {anime:'Re:Zero', name:'Рам', en:'Ram', icon:'💗', str:6, dur:6, agi:7, int:7, aura:6},
+  {anime:'Re:Zero', name:'Беатрис', en:'Beatrice', icon:'📚', str:5, dur:5, agi:6, int:9, aura:7},
+  {anime:'Re:Zero', name:'Розвааль', en:'Roswaal L Mathers', icon:'🎭', str:7, dur:7, agi:7, int:9, aura:8},
+  {anime:'Re:Zero', name:'Петельгейзе', en:'Petelgeuse Romanee-Conti', icon:'🖤', str:7, dur:7, agi:7, int:6, aura:8},
+  {anime:'Re:Zero', name:'Рейнхард', en:'Reinhard van Astrea', icon:'⚔️', str:9, dur:8, agi:9, int:7, aura:9},
+  // Steins;Gate (5)
+  {anime:'Steins;Gate', name:'Окабэ', en:'Rintaro Okabe', icon:'🔬', str:3, dur:4, agi:5, int:10, aura:7},
+  {anime:'Steins;Gate', name:'Курису', en:'Kurisu Makise', icon:'🧠', str:3, dur:3, agi:5, int:10, aura:6},
+  {anime:'Steins;Gate', name:'Майюри', en:'Mayuri Shiina', icon:'🌸', str:2, dur:3, agi:4, int:6, aura:6},
+  {anime:'Steins;Gate', name:'Сузуха', en:'Suzuha Amane', icon:'🥋', str:5, dur:5, agi:7, int:7, aura:5},
+  {anime:'Steins;Gate', name:'Фейрис', en:'Rumiho Akiha', icon:'🐱', str:2, dur:3, agi:5, int:7, aura:5},
+  // Code Geass (8)
+  {anime:'Code Geass', name:'Лелуш', en:'Lelouch Lamperouge', icon:'♟️', str:4, dur:4, agi:6, int:10, aura:9},
+  {anime:'Code Geass', name:'Судзаку', en:'Suzaku Kururugi', icon:'⚔️', str:7, dur:7, agi:9, int:6, aura:6},
+  {anime:'Code Geass', name:'C.C.', en:'C.C.', icon:'🍕', str:3, dur:4, agi:5, int:9, aura:8},
+  {anime:'Code Geass', name:'Каллен', en:'Kallen Stadtfeld', icon:'🔥', str:7, dur:6, agi:8, int:6, aura:6},
+  {anime:'Code Geass', name:'Карл', en:'Charles zi Britannia', icon:'👑', str:7, dur:7, agi:6, int:9, aura:8},
+  {anime:'Code Geass', name:'Шнайзель', en:'Schneizel el Britannia', icon:'♟️', str:5, dur:5, agi:6, int:10, aura:7},
+  {anime:'Code Geass', name:'Юфемия', en:'Euphemia li Britannia', icon:'🌸', str:3, dur:3, agi:4, int:7, aura:5},
+  {anime:'Code Geass', name:'Жеремия', en:'Jeremiah Gottwald', icon:'🍊', str:7, dur:7, agi:6, int:6, aura:6},
+  // Evangelion (6)
+  {anime:'Evangelion', name:'Синдзи', en:'Shinji Ikari', icon:'👦', str:4, dur:5, agi:6, int:7, aura:6},
+  {anime:'Evangelion', name:'Аска', en:'Asuka Langley Soryu', icon:'👧', str:6, dur:5, agi:8, int:7, aura:6},
+  {anime:'Evangelion', name:'Рей', en:'Rei Ayanami', icon:'🌙', str:5, dur:6, agi:6, int:7, aura:7},
+  {anime:'Evangelion', name:'Гендо', en:'Gendo Ikari', icon:'🕶️', str:6, dur:6, agi:5, int:9, aura:7},
+  {anime:'Evangelion', name:'Мисато', en:'Misato Katsuragi', icon:'🍺', str:5, dur:5, agi:7, int:8, aura:6},
+  {anime:'Evangelion', name:'Каору', en:'Kaworu Nagisa', icon:'🎶', str:7, dur:7, agi:8, int:8, aura:8},
+  // Vinland Saga (6)
+  {anime:'Vinland Saga', name:'Торфинн', en:'Thorfinn', icon:'🗡️', str:7, dur:6, agi:8, int:7, aura:6},
+  {anime:'Vinland Saga', name:'Аскеладд', en:'Askeladd', icon:'👑', str:7, dur:7, agi:7, int:9, aura:6},
+  {anime:'Vinland Saga', name:'Торс', en:'Thors', icon:'🛡️', str:9, dur:8, agi:8, int:7, aura:7},
+  {anime:'Vinland Saga', name:'Кнуд', en:'Canute', icon:'👑', str:5, dur:5, agi:6, int:9, aura:7},
+  {anime:'Vinland Saga', name:'Бьёрн', en:'Bjorn', icon:'🐻', str:8, dur:9, agi:6, int:5, aura:7},
+  {anime:'Vinland Saga', name:'Торкель', en:'Thorkell', icon:'🪓', str:10, dur:9, agi:7, int:4, aura:8},
+  // Overlord (6)
+  {anime:'Overlord', name:'Айнз', en:'Ainz Ooal Gown', icon:'💀', str:9, dur:9, agi:8, int:10, aura:10},
+  {anime:'Overlord', name:'Альбедо', en:'Albedo', icon:'🖤', str:9, dur:8, agi:8, int:8, aura:8},
+  {anime:'Overlord', name:'Шалтир', en:'Shalltear Bloodfallen', icon:'🌹', str:8, dur:8, agi:8, int:6, aura:7},
+  {anime:'Overlord', name:'Демиург', en:'Demiurge', icon:'🕴️', str:8, dur:8, agi:8, int:10, aura:8},
+  {anime:'Overlord', name:'Коцитус', en:'Cocytus', icon:'🦗', str:9, dur:9, agi:6, int:6, aura:8},
+  {anime:'Overlord', name:'Себас', en:'Sebas Tian', icon:'🥋', str:8, dur:8, agi:9, int:8, aura:7},
+  // Konosuba (6)
+  {anime:'Konosuba', name:'Казума', en:'Kazuma Satou', icon:'🃏', str:5, dur:5, agi:6, int:8, aura:5},
+  {anime:'Konosuba', name:'Аква', en:'Aqua', icon:'💧', str:5, dur:5, agi:5, int:4, aura:8},
+  {anime:'Konosuba', name:'Мегумин', en:'Megumin', icon:'💥', str:5, dur:3, agi:5, int:8, aura:9},
+  {anime:'Konosuba', name:'Даркнесс', en:'Darkness', icon:'🛡️', str:6, dur:10, agi:5, int:4, aura:6},
+  {anime:'Konosuba', name:'Виз', en:'Wiz', icon:'🧙', str:5, dur:6, agi:5, int:8, aura:7},
+  {anime:'Konosuba', name:'Эрис', en:'Eris', icon:'🌾', str:5, dur:5, agi:6, int:8, aura:7},
+  // Slime (6)
+  {anime:'Slime', name:'Римуру', en:'Rimuru Tempest', icon:'💧', str:9, dur:9, agi:9, int:10, aura:9},
+  {anime:'Slime', name:'Шуна', en:'Shuna', icon:'🔮', str:5, dur:5, agi:6, int:7, aura:6},
+  {anime:'Slime', name:'Беннимару', en:'Benimaru', icon:'🔥', str:8, dur:7, agi:8, int:7, aura:7},
+  {anime:'Slime', name:'Шион', en:'Shion', icon:'⚔️', str:8, dur:8, agi:7, int:5, aura:7},
+  {anime:'Slime', name:'Хакко', en:'Hakurou', icon:'🥋', str:8, dur:7, agi:9, int:7, aura:7},
+  {anime:'Slime', name:'Милим', en:'Milim Nava', icon:'🐉', str:10, dur:9, agi:9, int:5, aura:9},
+  // Seven Deadly Sins (8)
+  {anime:'Seven Deadly Sins', name:'Мелиодас', en:'Meliodas', icon:'🐉', str:9, dur:8, agi:9, int:7, aura:9},
+  {anime:'Seven Deadly Sins', name:'Элизабет', en:'Elizabeth Liones', icon:'🌸', str:4, dur:5, agi:6, int:7, aura:7},
+  {anime:'Seven Deadly Sins', name:'Бан', en:'Ban', icon:'🍺', str:8, dur:10, agi:8, int:6, aura:7},
+  {anime:'Seven Deadly Sins', name:'Кинг', en:'Harlequin', icon:'🌾', str:7, dur:6, agi:7, int:8, aura:8},
+  {anime:'Seven Deadly Sins', name:'Диан', en:'Diane', icon:'🪨', str:9, dur:9, agi:6, int:5, aura:7},
+  {anime:'Seven Deadly Sins', name:'Эсканор', en:'Escanor', icon:'🌞', str:10, dur:8, agi:8, int:6, aura:9},
+  {anime:'Seven Deadly Sins', name:'Гоузер', en:'Gowther', icon:'🎭', str:6, dur:6, agi:7, int:9, aura:8},
+  {anime:'Seven Deadly Sins', name:'Мерлин', en:'Merlin', icon:'🔮', str:6, dur:6, agi:7, int:10, aura:8},
+  // Blue Lock (8)
+  {anime:'Blue Lock', name:'Исаги', en:'Yoichi Isagi', icon:'⚽', str:6, dur:5, agi:7, int:9, aura:6},
+  {anime:'Blue Lock', name:'Бачира', en:'Meguru Bachira', icon:'🐝', str:5, dur:5, agi:9, int:7, aura:6},
+  {anime:'Blue Lock', name:'Рин', en:'Rin Itoshi', icon:'🏹', str:7, dur:6, agi:8, int:9, aura:7},
+  {anime:'Blue Lock', name:'Наги', en:'Seishiro Nagi', icon:'🕹️', str:7, dur:4, agi:7, int:8, aura:6},
+  {anime:'Blue Lock', name:'Бару', en:'Shoei Baro', icon:'🦁', str:8, dur:6, agi:7, int:6, aura:7},
+  {anime:'Blue Lock', name:'Чигири', en:'Hyoma Chigiri', icon:'🐆', str:6, dur:5, agi:10, int:6, aura:5},
+  {anime:'Blue Lock', name:'Кунигами', en:'Rensuke Kunigami', icon:'🎯', str:8, dur:7, agi:7, int:7, aura:6},
+  {anime:'Blue Lock', name:'Рейо', en:'Reo Mikage', icon:'👑', str:6, dur:6, agi:7, int:8, aura:6},
+  // Haikyuu (6)
+  {anime:'Haikyuu', name:'Хината', en:'Shoyo Hinata', icon:'🏐', str:6, dur:5, agi:9, int:6, aura:6},
+  {anime:'Haikyuu', name:'Кагеяма', en:'Tobio Kageyama', icon:'🏐', str:6, dur:5, agi:8, int:9, aura:6},
+  {anime:'Haikyuu', name:'Цукишима', en:'Kei Tsukishima', icon:'🧠', str:5, dur:5, agi:6, int:9, aura:5},
+  {anime:'Haikyuu', name:'Бокуто', en:'Kotaro Bokuto', icon:'🦉', str:8, dur:6, agi:7, int:6, aura:7},
+  {anime:'Haikyuu', name:'Куроо', en:'Tetsuro Kuroo', icon:'🐈', str:6, dur:5, agi:7, int:9, aura:6},
+  {anime:'Haikyuu', name:'Ойкава', en:'Toru Oikawa', icon:'🏐', str:5, dur:5, agi:7, int:9, aura:6},
+  // Frieren (5)
+  {anime:'Frieren', name:'Фрирен', en:'Frieren', icon:'🧝', str:5, dur:6, agi:7, int:10, aura:9},
+  {anime:'Frieren', name:'Ферн', en:'Fern', icon:'🪄', str:5, dur:5, agi:7, int:9, aura:8},
+  {anime:'Frieren', name:'Штарк', en:'Stark', icon:'🪓', str:9, dur:8, agi:8, int:5, aura:7},
+  {anime:'Frieren', name:'Химмель', en:'Himmel', icon:'⚔️', str:8, dur:8, agi:8, int:7, aura:8},
+  {anime:'Frieren', name:'Аура', en:'Aura the Guillotine', icon:'👁️', str:7, dur:7, agi:7, int:8, aura:8},
+  // Solo Leveling (5)
+  {anime:'Solo Leveling', name:'Сон Джин Ву', en:'Sung Jin-Woo', icon:'🗡️', str:9, dur:8, agi:9, int:9, aura:10},
+  {anime:'Solo Leveling', name:'Чха Хэ Ин', en:'Cha Hae-In', icon:'⚔️', str:7, dur:7, agi:8, int:7, aura:6},
+  {anime:'Solo Leveling', name:'Игрис', en:'Igris', icon:'🛡️', str:8, dur:8, agi:8, int:7, aura:7},
+  {anime:'Solo Leveling', name:'Бэрек', en:'Beru', icon:'🐜', str:9, dur:8, agi:9, int:6, aura:8},
+  {anime:'Solo Leveling', name:'Сон Чин Ву', en:'Sung Jin-Woo', icon:'👑', str:10, dur:9, agi:9, int:8, aura:10},
+  // Sakamoto Days (5)
+  {anime:'Sakamoto Days', name:'Сакамото', en:'Taro Sakamoto', icon:'🍱', str:9, dur:8, agi:9, int:8, aura:7},
+  {anime:'Sakamoto Days', name:'Син', en:'Shin Asakura', icon:'🧠', str:6, dur:5, agi:7, int:8, aura:6},
+  {anime:'Sakamoto Days', name:'Лу', en:'Lu Shaotang', icon:'🥋', str:6, dur:6, agi:7, int:7, aura:5},
+  {anime:'Sakamoto Days', name:'Нагамо', en:'Nagumo', icon:'🎭', str:7, dur:6, agi:9, int:8, aura:6},
+  {anime:'Sakamoto Days', name:'Слай', en:'Slur', icon:'🃏', str:7, dur:7, agi:8, int:7, aura:6},
+  // Gintama (6)
+  {anime:'Gintama', name:'Гинтоки', en:'Gintoki Sakata', icon:'🍭', str:8, dur:8, agi:8, int:7, aura:8},
+  {anime:'Gintama', name:'Кагура', en:'Kagura', icon:'🌸', str:8, dur:7, agi:9, int:5, aura:7},
+  {anime:'Gintama', name:'Синпачи', en:'Shinpachi Shimura', icon:'👓', str:5, dur:6, agi:6, int:8, aura:5},
+  {anime:'Gintama', name:'Хиджиката', en:'Toshiro Hijikata', icon:'🚬', str:8, dur:7, agi:8, int:7, aura:7},
+  {anime:'Gintama', name:'Окита', en:'Sogo Okita', icon:'👁️', str:7, dur:6, agi:9, int:7, aura:7},
+  {anime:'Gintama', name:'Такасуги', en:'Tatsuma Takasugi', icon:'🌙', str:8, dur:7, agi:9, int:8, aura:8},
+  // Akame ga Kill (5)
+  {anime:'Akame ga Kill', name:'Акаме', en:'Akame', icon:'⚔️', str:8, dur:7, agi:9, int:6, aura:7},
+  {anime:'Akame ga Kill', name:'Тацуми', en:'Tatsumi', icon:'🗡️', str:8, dur:8, agi:7, int:7, aura:7},
+  {anime:'Akame ga Kill', name:'Эсдес', en:'Esdeath', icon:'❄️', str:10, dur:9, agi:9, int:8, aura:10},
+  {anime:'Akame ga Kill', name:'Наженда', en:'Najenda', icon:'🧠', str:6, dur:6, agi:7, int:9, aura:6},
+  {anime:'Akame ga Kill', name:'Майн', en:'Mine', icon:'🎯', str:5, dur:4, agi:7, int:8, aura:6},
+  // Fate (6)
+  {anime:'Fate', name:'Сэйбер', en:'Saber', icon:'⚔️', str:8, dur:8, agi:8, int:8, aura:8},
+  {anime:'Fate', name:'Эмия', en:'Shirou Emiya', icon:'🗡️', str:6, dur:6, agi:7, int:8, aura:7},
+  {anime:'Fate', name:'Рин', en:'Rin Tohsaka', icon:'💎', str:5, dur:5, agi:7, int:9, aura:7},
+  {anime:'Fate', name:'Гилгамеш', en:'Gilgamesh', icon:'👑', str:9, dur:9, agi:9, int:9, aura:10},
+  {anime:'Fate', name:'Арчер', en:'Archer', icon:'🏹', str:8, dur:7, agi:8, int:8, aura:7},
+  {anime:'Fate', name:'Скатах', en:'Scathach', icon:'🔴', str:8, dur:7, agi:9, int:8, aura:8},
+  // Bungo Stray Dogs (6)
+  {anime:'Bungo Stray Dogs', name:'Дазай', en:'Osamu Dazai', icon:'🎭', str:7, dur:7, agi:8, int:10, aura:8},
+  {anime:'Bungo Stray Dogs', name:'Ацуши', en:'Atsushi Nakajima', icon:'🐯', str:7, dur:7, agi:8, int:6, aura:7},
+  {anime:'Bungo Stray Dogs', name:'Чуя', en:'Chuuya Nakahara', icon:'🌪️', str:8, dur:8, agi:9, int:7, aura:8},
+  {anime:'Bungo Stray Dogs', name:'Акутагава', en:'Ryuunosuke Akutagawa', icon:'🖤', str:8, dur:7, agi:8, int:7, aura:7},
+  {anime:'Bungo Stray Dogs', name:'Кёка', en:'Kyouka Izumi', icon:'🗡️', str:6, dur:5, agi:8, int:6, aura:6},
+  {anime:'Bungo Stray Dogs', name:'Фёдор', en:'Fyodor Dostoevsky', icon:'🎩', str:6, dur:6, agi:7, int:10, aura:8},
+  // Fire Force (5)
+  {anime:'Fire Force', name:'Синра', en:'Shinra Kusakabe', icon:'😈', str:8, dur:7, agi:9, int:6, aura:8},
+  {anime:'Fire Force', name:'Артур', en:'Arthur Boyle', icon:'⚔️', str:8, dur:7, agi:8, int:5, aura:7},
+  {anime:'Fire Force', name:'Макка', en:'Maki Oze', icon:'👊', str:7, dur:7, agi:7, int:6, aura:6},
+  {anime:'Fire Force', name:'Тамаки', en:'Tamaki Kotatsu', icon:'🐈', str:5, dur:5, agi:7, int:6, aura:5},
+  {anime:'Fire Force', name:'Бенимару', en:'Benimaru Shinmon', icon:'🔥', str:9, dur:8, agi:8, int:7, aura:8},
+  // Dr. Stone (5)
+  {anime:'Dr. Stone', name:'Сенку', en:'Senku Ishigami', icon:'🧪', str:3, dur:4, agi:5, int:10, aura:7},
+  {anime:'Dr. Stone', name:'Тайджу', en:'Taiju Oki', icon:'💪', str:9, dur:9, agi:4, int:4, aura:5},
+  {anime:'Dr. Stone', name:'Кохаку', en:'Kohaku', icon:'⚔️', str:6, dur:6, agi:8, int:6, aura:5},
+  {anime:'Dr. Stone', name:'Цукаса', en:'Tsukasa Shishio', icon:'🦁', str:9, dur:8, agi:8, int:7, aura:6},
+  {anime:'Dr. Stone', name:'Хром', en:'Chrome', icon:'💡', str:4, dur:5, agi:6, int:8, aura:5},
+  // Soul Eater (5)
+  {anime:'Soul Eater', name:'Мака', en:'Maka Albarn', icon:'📖', str:6, dur:6, agi:7, int:8, aura:7},
+  {anime:'Soul Eater', name:'Сoul', en:'Soul Eater Evans', icon:'🎸', str:7, dur:7, agi:7, int:7, aura:7},
+  {anime:'Soul Eater', name:'Блэк Стар', en:'Black Star', icon:'⭐', str:8, dur:6, agi:9, int:5, aura:7},
+  {anime:'Soul Eater', name:'Дэс Сайт', en:'Death the Kid', icon:'💀', str:7, dur:7, agi:8, int:8, aura:8},
+  {anime:'Soul Eater', name:'Патти', en:'Patty Thompson', icon:'🔫', str:7, dur:6, agi:8, int:6, aura:6},
+  // Noragami (5)
+  {anime:'Noragami', name:'Ято', en:'Yato', icon:'⚔️', str:8, dur:7, agi:9, int:6, aura:8},
+  {anime:'Noragami', name:'Хиёри', en:'Hiyori Iki', icon:'🌸', str:5, dur:5, agi:7, int:7, aura:6},
+  {anime:'Noragami', name:'Юкине', en:'Yukine', icon:'🗡️', str:7, dur:6, agi:8, int:6, aura:7},
+  {anime:'Noragami', name:'Бишамон', en:'Bishamon', icon:'⚔️', str:9, dur:8, agi:8, int:7, aura:8},
+  {anime:'Noragami', name:'Кураха', en:'Kazuma', icon:'🌬️', str:7, dur:6, agi:8, int:8, aura:7},
+  // Blue Exorcist (5)
+  {anime:'Blue Exorcist', name:'Рин', en:'Rin Okumura', icon:'🔥', str:9, dur:8, agi:8, int:5, aura:8},
+  {anime:'Blue Exorcist', name:'Юкио', en:'Yukio Okumura', icon:'🔫', str:6, dur:5, agi:8, int:9, aura:6},
+  {anime:'Blue Exorcist', name:'Сюра', en:'Shura Kirigakure', icon:'⚔️', str:7, dur:6, agi:8, int:7, aura:7},
+  {anime:'Blue Exorcist', name:'Мефисто', en:'Mephisto Pheles', icon:'🎩', str:7, dur:7, agi:7, int:10, aura:8},
+  {anime:'Blue Exorcist', name:'Амаймон', en:'Amiamon', icon:'👹', str:9, dur:8, agi:7, int:6, aura:8},
+  // Made in Abyss (4)
+  {anime:'Made in Abyss', name:'Рико', en:'Riko', icon:'🔦', str:3, dur:3, agi:6, int:8, aura:6},
+  {anime:'Made in Abyss', name:'Рег', en:'Reg', icon:'🤖', str:8, dur:8, agi:8, int:6, aura:8},
+  {anime:'Made in Abyss', name:'Наначи', en:'Nanachi', icon:'🐇', str:5, dur:5, agi:7, int:8, aura:7},
+  {anime:'Made in Abyss', name:'Озен', en:'Ozen', icon:'🖤', str:9, dur:9, agi:7, int:8, aura:8},
+  // Promised Neverland (4)
+  {anime:'Promised Neverland', name:'Эмма', en:'Emma', icon:'🌸', str:5, dur:5, agi:6, int:9, aura:6},
+  {anime:'Promised Neverland', name:'Норман', en:'Norman', icon:'🧠', str:4, dur:4, agi:5, int:10, aura:6},
+  {anime:'Promised Neverland', name:'Рэй', en:'Ray', icon:'📚', str:4, dur:5, agi:5, int:10, aura:6},
+  {anime:'Promised Neverland', name:'Изабелла', en:'Isabella', icon:'👩', str:6, dur:6, agi:6, int:9, aura:6},
+  // Assassination Classroom (5)
+  {anime:'Assassination Classroom', name:'Коро-сенсей', en:'Koro-sensei', icon:'🐙', str:8, dur:9, agi:10, int:10, aura:9},
+  {anime:'Assassination Classroom', name:'Нагиса', en:'Nagisa Shiota', icon:'🔪', str:5, dur:5, agi:7, int:9, aura:6},
+  {anime:'Assassination Classroom', name:'Карма', en:'Karma Akabane', icon:'🃏', str:6, dur:5, agi:8, int:9, aura:6},
+  {anime:'Assassination Classroom', name:'Ирина', en:'Irina Jelavic', icon:'💋', str:5, dur:5, agi:8, int:8, aura:5},
+  {anime:'Assassination Classroom', name:'Карасума', en:'Tadaomi Karasuma', icon:'🕶️', str:8, dur:7, agi:8, int:7, aura:6},
+  // Kaguya-sama (4)
+  {anime:'Kaguya-sama', name:'Кагуя', en:'Kaguya Shinomiya', icon:'👑', str:3, dur:3, agi:4, int:10, aura:6},
+  {anime:'Kaguya-sama', name:'Миюки', en:'Miyuki Shirogane', icon:'🎓', str:3, dur:4, agi:5, int:10, aura:6},
+  {anime:'Kaguya-sama', name:'Чика', en:'Chika Fujiwara', icon:'💛', str:2, dur:3, agi:5, int:7, aura:5},
+  {anime:'Kaguya-sama', name:'Ишигами', en:'Yu Ishigami', icon:'🖤', str:4, dur:4, agi:5, int:8, aura:5},
+  // Kill la Kill (5)
+  {anime:'Kill la Kill', name:'Рюко', en:'Ryuko Matoi', icon:'✂️', str:9, dur:8, agi:9, int:6, aura:8},
+  {anime:'Kill la Kill', name:'Сацуки', en:'Satsuki Kiryuin', icon:'⚔️', str:9, dur:8, agi:8, int:8, aura:8},
+  {anime:'Kill la Kill', name:'Сенкуэцу', en:'Senketsu', icon:'🩸', str:7, dur:7, agi:8, int:7, aura:7},
+  {anime:'Kill la Kill', name:'Рагё', en:'Ragyo Kiryuin', icon:'🌈', str:9, dur:8, agi:7, int:9, aura:8},
+  {anime:'Kill la Kill', name:'Мако', en:'Mako Mankanshoku', icon:'🍙', str:3, dur:3, agi:5, int:7, aura:6},
+  // Gurren Lagann (4)
+  {anime:'Gurren Lagann', name:'Симон', en:'Simon', icon:'🌀', str:8, dur:7, agi:7, int:7, aura:9},
+  {anime:'Gurren Lagann', name:'Камина', en:'Kamina', icon:'🕶️', str:8, dur:7, agi:8, int:6, aura:9},
+  {anime:'Gurren Lagann', name:'Йоко', en:'Yoko Littner', icon:'🎯', str:6, dur:5, agi:8, int:7, aura:6},
+  {anime:'Gurren Lagann', name:'Ния', en:'Nia Teppelin', icon:'🌸', str:4, dur:4, agi:5, int:7, aura:7},
+  // Durarara (4)
+  {anime:'Durarara', name:'Идзая', en:'Izaya Orihara', icon:'🔪', str:6, dur:6, agi:7, int:9, aura:7},
+  {anime:'Durarara', name:'Шизуо', en:'Shizuo Heiwajima', icon:'🚧', str:10, dur:9, agi:7, int:5, aura:8},
+  {anime:'Durarara', name:'Селти', en:'Celty Sturluson', icon:'🏍️', str:7, dur:8, agi:8, int:7, aura:7},
+  {anime:'Durarara', name:'Микадо', en:'Mikado Ryugamine', icon:'📱', str:4, dur:4, agi:6, int:8, aura:6},
+  // Psycho-Pass (4)
+  {anime:'Psycho-Pass', name:'Аканэ', en:'Akane Tsunemori', icon:'🔫', str:5, dur:5, agi:6, int:9, aura:6},
+  {anime:'Psycho-Pass', name:'Когами', en:'Shinya Kogami', icon:'🚬', str:8, dur:7, agi:8, int:8, aura:6},
+  {anime:'Psycho-Pass', name:'Макишима', en:'Shogo Makishima', icon:'📖', str:6, dur:6, agi:7, int:10, aura:7},
+  {anime:'Psycho-Pass', name:'Гиноза', en:'Nobuchika Ginoza', icon:'🕶️', str:7, dur:6, agi:7, int:8, aura:6},
+  // Cyberpunk Edgerunners (4)
+  {anime:'Cyberpunk Edgerunners', name:'Дэвид', en:'David Martinez', icon:'⚡', str:8, dur:8, agi:8, int:6, aura:7},
+  {anime:'Cyberpunk Edgerunners', name:'Люси', en:'Lucy', icon:'🌙', str:5, dur:5, agi:7, int:8, aura:6},
+  {anime:'Cyberpunk Edgerunners', name:'Ребекка', en:'Rebecca', icon:'🔫', str:7, dur:6, agi:9, int:4, aura:6},
+  {anime:'Cyberpunk Edgerunners', name:'Мейн', en:'Maine', icon:'🦾', str:9, dur:9, agi:6, int:5, aura:7},
+  // Beastars (4)
+  {anime:'Beastars', name:'Легоси', en:'Legoshi', icon:'🐺', str:8, dur:7, agi:7, int:6, aura:6},
+  {anime:'Beastars', name:'Хару', en:'Haru', icon:'🐰', str:3, dur:4, agi:6, int:8, aura:5},
+  {anime:'Beastars', name:'Луи', en:'Louis', icon:'🦌', str:6, dur:6, agi:7, int:9, aura:6},
+  {anime:'Beastars', name:'Джуно', en:'Juno', icon:'🐺', str:7, dur:6, agi:7, int:6, aura:6},
+  // Dorohedoro (4)
+  {anime:'Dorohedoro', name:'Кайман', en:'Kaiman', icon:'🦎', str:9, dur:8, agi:7, int:5, aura:7},
+  {anime:'Dorohedoro', name:'Никайдо', en:'Nikaido', icon:'🍳', str:8, dur:7, agi:8, int:6, aura:7},
+  {anime:'Dorohedoro', name:'Эн', en:'En', icon:'🎩', str:8, dur:8, agi:7, int:8, aura:8},
+  {anime:'Dorohedoro', name:'Шин', en:'Shin', icon:'🔪', str:8, dur:7, agi:9, int:7, aura:7},
+  // Tokyo Revengers (6)
+  {anime:'Tokyo Revengers', name:'Такэмичи', en:'Takemichi Hanagaki', icon:'⏪', str:4, dur:5, agi:6, int:7, aura:6},
+  {anime:'Tokyo Revengers', name:'Майки', en:'Manjiro Sano', icon:'👑', str:9, dur:8, agi:9, int:6, aura:8},
+  {anime:'Tokyo Revengers', name:'Дракен', en:'Ken Ryuguji', icon:'🕶️', str:8, dur:8, agi:7, int:7, aura:7},
+  {anime:'Tokyo Revengers', name:'Баji', en:'Baji Keisuke', icon:'🏍️', str:8, dur:7, agi:8, int:6, aura:7},
+  {anime:'Tokyo Revengers', name:'Чифую', en:'Chifuyu Matsuno', icon:'📖', str:7, dur:6, agi:7, int:7, aura:6},
+  {anime:'Tokyo Revengers', name:'Казутора', en:'Kazutora Hanemiya', icon:'🐅', str:8, dur:7, agi:7, int:5, aura:6},
+  // Classroom of the Elite (4)
+  {anime:'Classroom of the Elite', name:'Аянокоджи', en:'Kiyotaka Ayanokoji', icon:'♟️', str:6, dur:6, agi:8, int:10, aura:7},
+  {anime:'Classroom of the Elite', name:'Хорикита', en:'Suzune Horikita', icon:'🖤', str:5, dur:5, agi:6, int:9, aura:6},
+  {anime:'Classroom of the Elite', name:'Кикучи', en:'Kei Karuizawa', icon:'💗', str:3, dur:4, agi:5, int:7, aura:5},
+  {anime:'Classroom of the Elite', name:'Ичиносе', en:'Honami Ichinose', icon:'💛', str:4, dur:4, agi:6, int:8, aura:5},
+  // Danganronpa (5)
+  {anime:'Danganronpa', name:'Макото', en:'Makoto Naegi', icon:'🍀', str:3, dur:4, agi:5, int:8, aura:6},
+  {anime:'Danganronpa', name:'Кёко', en:'Kyoko Kirigiri', icon:'🔍', str:4, dur:4, agi:6, int:10, aura:6},
+  {anime:'Danganronpa', name:'Джунко', en:'Junko Enoshima', icon:'💀', str:7, dur:7, agi:7, int:9, aura:8},
+  {anime:'Danganronpa', name:'Нагито', en:'Nagito Komaeda', icon:'🍀', str:4, dur:4, agi:5, int:9, aura:7},
+  {anime:'Danganronpa', name:'Чиаки', en:'Chiaki Nanami', icon:'🎮', str:3, dur:4, agi:5, int:9, aura:6},
+  // Mushoku Tensei (5)
+  {anime:'Mushoku Tensei', name:'Рудеус', en:'Rudeus Greyrat', icon:'🔮', str:7, dur:6, agi:7, int:9, aura:8},
+  {anime:'Mushoku Tensei', name:'Эрис', en:'Eris Boreas Greyrat', icon:'⚔️', str:8, dur:6, agi:9, int:4, aura:6},
+  {anime:'Mushoku Tensei', name:'Рокси', en:'Roxy Migurdia', icon:'💧', str:4, dur:4, agi:6, int:9, aura:7},
+  {anime:'Mushoku Tensei', name:'Сильф', en:'Sylphiette', icon:'🌿', str:5, dur:5, agi:7, int:8, aura:6},
+  {anime:'Mushoku Tensei', name:'Орстед', en:'Orsted', icon:'🐉', str:10, dur:10, agi:9, int:9, aura:10},
+];
+
+// ===== РЕДКОСТЬ по сырым статам =====
+function calcRarity(c){
+  const t = c.str + c.dur + c.agi + c.int + c.aura;
+  if (t >= 44) return 'mythic';
+  if (t >= 39) return 'legendary';
+  if (t >= 34) return 'epic';
+  if (t >= 28) return 'rare';
+  return 'common';
+}
+
+// ===== 100-БАЛЛЬНАЯ ШКАЛА (×10) =====
+const CHARACTERS = RAW_CHARACTERS.map(c => ({
+  anime: c.anime, name: c.name, en: c.en, icon: c.icon,
+  str: c.str * 10, dur: c.dur * 10, agi: c.agi * 10, int: c.int * 10, aura: c.aura * 10,
+  stamina: Math.round((c.dur * .55 + c.str * .25 + c.aura * .20) * 10),
+  tech: Math.round((c.int * .45 + c.agi * .30 + c.str * .25) * 10),
+  tactics: Math.round((c.int * .55 + c.aura * .25 + c.agi * .20) * 10),
+  range: Math.round((c.agi * .35 + c.int * .35 + c.aura * .30) * 10),
+  will: Math.round((c.aura * .50 + c.dur * .30 + c.str * .20) * 10),
+  rating: Math.round((c.str + c.dur + c.agi + c.int + c.aura + (c.dur*.55+c.str*.25+c.aura*.20) + (c.int*.45+c.agi*.30+c.str*.25) + (c.int*.55+c.aura*.25+c.agi*.20) + (c.agi*.35+c.int*.35+c.aura*.30) + (c.aura*.50+c.dur*.30+c.str*.20)) * 10),
+  rarity: calcRarity(c),
+  shiny: Math.random() < 0.05
+}));
+
+const STAT_KEYS = ['str','dur','agi','int','aura','stamina','tech','tactics','range','will'];
+const STAT_NAMES = {str:'Сила', dur:'Прочность', agi:'Ловкость', int:'Интеллект', aura:'Аура', stamina:'Выносливость', tech:'Техника', tactics:'Тактика', range:'Дистанция', will:'Воля'};
+const STAT_COLORS = {str:'var(--str)', dur:'var(--dur)', agi:'var(--agi)', int:'var(--int)', aura:'var(--aura)', stamina:'var(--dur)', tech:'var(--agi)', tactics:'var(--int)', range:'var(--aura)', will:'var(--str)'};
+const RARITY_NAMES = {common:'Common', rare:'Rare', epic:'Epic', legendary:'Legendary', mythic:'Mythic'};
+const RARITY_COLORS = {common:'var(--common)', rare:'var(--rare)', epic:'var(--epic)', legendary:'var(--legend)', mythic:'var(--mythic)'};
+
+
+const $ = id => document.getElementById(id);
+
+// ===== ONLINE MULTIPLAYER (Firebase Realtime Database) =====
+// Вставь сюда конфиг своего Firebase-проекта (Project settings -> Your apps -> Web app).
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBSlQE_Z7EBML1FJKfxR_qKPugPEQTeOp4",
+  authDomain: "anime-battle-35915.firebaseapp.com",
+  databaseURL: "https://anime-battle-35915-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "anime-battle-35915",
+  appId: "1:389387123087:web:053daf282ebe71e56af3fa"
+};
+let online = { enabled:false, db:null, uid:null, code:null, role:null, roomRef:null, unsubscribe:null, advancing:false, room:null, nick:'Игрок' };
+function getOnlineNick(){ return (($('online-nick')?.value || '').trim().slice(0,18)) || 'Игрок'; }
+
+function setOnlineStatus(message, error=false){
+  const el = $('online-status');
+  if (el){ el.textContent = message; el.style.color = error ? '#ff8297' : '#aab8ca'; }
+}
+function firebaseConfigured(){
+  return FIREBASE_CONFIG.apiKey !== 'ВСТАВЬ_API_KEY' &&
+    FIREBASE_CONFIG.projectId !== 'ВСТАВЬ_PROJECT_ID' &&
+    FIREBASE_CONFIG.appId !== 'ВСТАВЬ_APP_ID';
+}
+async function ensureFirebase(){
+  if (!firebaseConfigured()){
+    $('firebase-help').style.display = 'block';
+    $('firebase-help').textContent = 'Сначала настрой Firebase: создай проект на console.firebase.google.com → добавь Web-приложение → включи Authentication (Anonymous) и Realtime Database. Вставь config в FIREBASE_CONFIG внизу этого HTML. В Realtime Database Rules поставь: { "rules": { ".read": "auth != null", ".write": "auth != null" } }. Для публичного релиза лучше заменить эти тестовые правила проверкой комнат.';
+    throw new Error('Не настроен Firebase. Открой инструкцию под кнопками онлайна.');
+  }
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  if (!online.db) online.db = firebase.database();
+  if (!online.uid){
+    const credential = await firebase.auth().signInAnonymously();
+    online.uid = credential.user.uid;
+  }
+}
+function randomRoomCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+function makeOnlineCard(){
+  const c = randomCard();
+  return c ? JSON.parse(JSON.stringify(c)) : null;
+}
+function onlineRoomData(){
+  return online.room || {};
+}
+function startOnlineView(){
+  $('menu').classList.add('hidden');
+  $('game').style.display = 'flex';
+  $('battle-result').style.display = 'none';
+}
+async function createOnlineRoom(){
+  try{
+    usedCharacters = new Set();
+    await ensureFirebase();
+    setOnlineStatus('Создаём комнату…');
+    let code = randomRoomCode();
+    let ref = online.db.ref('rooms/' + code);
+    let snap = await ref.get();
+    while (snap.exists()){ code = randomRoomCode(); ref = online.db.ref('rooms/' + code); snap = await ref.get(); }
+    online.code = code; online.role = 'host'; online.roomRef = ref; online.nick = getOnlineNick();
+    const first = makeOnlineCard();
+    const room = {
+      host: online.uid, guest:null, status:'waiting', round:1, players:{ [online.uid]:online.nick },
+      cards:{ [online.uid]: first }, picks:{}, squads:{ [online.uid]:{} }, updatedAt:firebase.database.ServerValue.TIMESTAMP
+    };
+    await ref.set(room);
+    $('online-code').value = code;
+    setOnlineStatus('Комната ' + code + ' создана. Отправь код другу — ждём второго игрока…');
+    subscribeOnlineRoom();
+  }catch(e){ setOnlineStatus(e.message || 'Не удалось создать комнату', true); }
+}
+async function joinOnlineRoom(){
+  try{
+    await ensureFirebase();
+    const code = ($('online-code').value || '').trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){ setOnlineStatus('Введи корректный 6-значный код комнаты.', true); return; }
+    const ref = online.db.ref('rooms/' + code);
+    const snap = await ref.get();
+    if (!snap.exists()){ setOnlineStatus('Комната не найдена. Проверь код.', true); return; }
+    const room = snap.val();
+    if (room.status !== 'waiting' || room.guest){ setOnlineStatus('Комната уже занята или игра началась.', true); return; }
+    if (room.host === online.uid){ setOnlineStatus('Ты уже создатель этой комнаты.', true); return; }
+    online.code = code; online.role = 'guest'; online.roomRef = ref; online.nick = getOnlineNick();
+    await ref.update({ guest:online.uid, status:'playing', round:1, players:{...(room.players||{}),[online.uid]:online.nick}, cards:{...room.cards,[online.uid]:null}, picks:{}, squads:{...room.squads,[online.uid]:{}}, updatedAt:firebase.database.ServerValue.TIMESTAMP });
+    // The host creates the first card for the guest once it sees the join.
+    setOnlineStatus('Подключаемся к комнате ' + code + '…');
+    subscribeOnlineRoom();
+  }catch(e){ setOnlineStatus(e.message || 'Не удалось войти в комнату', true); }
+}
+function subscribeOnlineRoom(){
+  if (online.unsubscribe) online.unsubscribe();
+  const handler = online.roomRef.on('value', snap => {
+    if (!snap.exists()){ setOnlineStatus('Комната закрыта.', true); return; }
+    const room = snap.val();
+    online.room = room;
+    if (room.status === 'waiting'){
+      setOnlineStatus('Код: ' + online.code + ' — отправь другу и дождись подключения.');
+      return;
+    }
+    if (room.status === 'playing'){
+      if (online.role === 'host' && !room.cards?.[room.guest]){
+        const nextCards = {...(room.cards||{}), [room.guest]:makeOnlineCard()};
+        online.roomRef.update({cards:nextCards, updatedAt:firebase.database.ServerValue.TIMESTAMP});
+        return;
+      }
+      applyOnlineRoom(room);
+      const picks = room.picks || {};
+      if (room.host && room.guest && picks[room.host] && picks[room.guest] && online.role === 'host' && !online.advancing){
+        online.advancing = true;
+        setTimeout(() => advanceOnlineRound(room), 900);
+      }
+    } else if (room.status === 'finished'){
+      applyOnlineRoom(room);
+      setOnlineStatus('Матч завершён. Комната: ' + online.code);
+    }
+  });
+  online.unsubscribe = () => online.roomRef.off('value', handler);
+}
+function applyOnlineRoom(room){
+  const me = online.uid, opponent = online.role === 'host' ? room.guest : room.host;
+  round = room.round || 1;
+  playerSquad = (room.squads && room.squads[me]) || {};
+  enemySquad = (room.squads && room.squads[opponent]) || {};
+  currentCard = (room.cards && room.cards[me]) || null;
+  enemyCurrentCard = (room.cards && room.cards[opponent]) || null;
+  botCard = null;
+  waitingForPlayer = !!currentCard && !(room.picks && room.picks[me]);
+  if (room.status === 'finished'){
+    phase = 'battle'; waitingForPlayer = false; currentCard = null;
+    $('game').style.display = 'flex';
+    render();
+    if ($('battle-result').style.display !== 'flex') timer(showBattleResult, 300);
+    return;
+  }
+  phase = 'draft';
+  startOnlineView();
+  const myName = (room.players && room.players[me]) || online.nick || 'Ты';
+  const enemyName = (room.players && room.players[opponent]) || 'Соперник';
+  $('player-slots').previousElementSibling.textContent = '🧑 ' + myName;
+  $('enemy-slots').previousElementSibling.textContent = '⚔ ' + enemyName;
+  const enemyPicked = !!(room.picks && room.picks[opponent]);
+  setOnlineStatus('Комната ' + online.code + ' • Раунд ' + round + '/10 • ' + (waitingForPlayer ? 'ТВОЙ ХОД — выбирай слот' : 'Твой выбор принят') + ' • ' + enemyName + (enemyPicked ? ' уже выбрал: ' + STAT_NAMES[room.picks[opponent]] : ' выбирает персонажа…'));
+  render();
+}
+async function submitOnlinePick(slotKey){
+  if (!online.roomRef || !waitingForPlayer || !currentCard || playerSquad[slotKey]) return;
+  const room = onlineRoomData();
+  const me = online.uid;
+  const card = currentCard;
+  const squads = {...(room.squads||{}), [me]:{...(room.squads?.[me]||{}), [slotKey]:card}};
+  const picks = {...(room.picks||{}), [me]:slotKey};
+  try{
+    await online.roomRef.update({squads, picks, updatedAt:firebase.database.ServerValue.TIMESTAMP});
+    currentCard = null; waitingForPlayer = false;
+    render();
+    animateSlot('player-slots', slotKey);
+    summonFlash(card.rarity);
+    toast('Ты: ' + card.name + ' → ' + STAT_NAMES[slotKey], STAT_COLORS[slotKey]);
+  }catch(e){ toast('Не удалось отправить ход'); }
+}
+async function advanceOnlineRound(room){
+  try{
+    if (!room || room.status !== 'playing') return;
+    if (room.round >= 10){
+      await online.roomRef.update({status:'finished', updatedAt:firebase.database.ServerValue.TIMESTAMP});
+      online.advancing = false;
+      return;
+    }
+    const nextRoundNumber = room.round + 1;
+    const ids = [room.host, room.guest];
+    const cards = {};
+    ids.forEach(id => {
+      const c = makeOnlineCard();
+      cards[id] = c;
+    });
+    await online.roomRef.update({round:nextRoundNumber, cards, picks:{}, updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  }catch(e){ setOnlineStatus('Ошибка перехода к раунду: ' + e.message, true); }
+  finally{ online.advancing = false; }
+}
+$('online-create').addEventListener('click', createOnlineRoom);
+$('online-join').addEventListener('click', joinOnlineRoom);
+
+
+// ===== ПОРТРЕТЫ (AniList + Kitsu fallback, кэш) =====
+const IMG_CACHE_KEY = 'aca_portraits_v3';
+let imageCache = {};
+try { imageCache = JSON.parse(localStorage.getItem(IMG_CACHE_KEY) || '{}'); } catch(e) { imageCache = {}; }
+function persistImageCache(){ try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imageCache)); } catch(e) {} }
+
+const portraitQueue = new Map();
+const pendingPortraitQueries = [];
+let portraitBusy = false;
+
+function setImageResult(imgs, url){
+  imgs.forEach(img => {
+    if (!img || !img.parentElement) return;
+    if (url){ img.src = url; img.style.display=''; img.parentElement.classList.remove('no-image'); }
+    else { img.style.display = 'none'; img.parentElement.classList.add('no-image'); }
+  });
+}
+
+function queuePortrait(card, img){
+  if (!img) return;
+  const query = card.en || card.name;
+  if (query in imageCache){ setImageResult([img], imageCache[query]); return; }
+  if (portraitQueue.has(query)){ portraitQueue.get(query).imgs.push(img); return; }
+  portraitQueue.set(query, { query, imgs: [img] });
+  pendingPortraitQueries.push(query);
+  processPortraitQueue();
+}
+
+async function fetchAniList(query){
+  const gql = 'query ($search: String) { Character(search: $search) { image { large } } }';
+  for (let attempt = 0; attempt < 2; attempt++){
+    try {
+      const res = await fetch('https://graphql.anilist.co', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ query: gql, variables: { search: query } })
+      });
+      if (res.status === 429){ await new Promise(r => setTimeout(r, 2500)); continue; }
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data?.data?.Character?.image?.large || null;
+    } catch(e){ if (attempt === 0) await new Promise(r => setTimeout(r, 800)); }
+  }
+  return null;
+}
+
+async function fetchKitsu(query){
+  try {
+    const url = 'https://kitsu.io/api/edge/characters?filter[name]=' + encodeURIComponent(query) + '&page[limit]=1';
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const attrs = data?.data?.[0]?.attributes;
+    if (!attrs) return null;
+    return attrs.image?.original || attrs.image?.large || null;
+  } catch(e){ return null; }
+}
+
+async function processPortraitQueue(){
+  if (portraitBusy || !pendingPortraitQueries.length) return;
+  portraitBusy = true;
+  const query = pendingPortraitQueries.shift();
+  const entry = portraitQueue.get(query);
+  let url = null;
+  try { url = await fetchAniList(query); } catch(e){}
+  if (!url){ try { url = await fetchKitsu(query); } catch(e){} }
+  imageCache[query] = url; persistImageCache();
+  const allImgs = entry ? entry.imgs.slice() : [];
+  portraitQueue.delete(query);
+  setImageResult(allImgs, url);
+  portraitBusy = false;
+  setTimeout(processPortraitQueue, 1400);
+}
+
+// ===== СОСТОЯНИЕ =====
+let phase = 'draft';
+let round = 0;
+let currentCard = null;
+let enemyCurrentCard = null;
+let botCard = null;
+let waitingForPlayer = false;
+let playerSquad = {};
+let enemySquad = {};
+let usedCharacters = new Set();
+let timers = [];
+
+function clearTimers(){ timers.forEach(t => clearTimeout(t)); timers = []; }
+function timer(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+function randomCard(){
+  const available = [];
+  for (let i = 0; i < CHARACTERS.length; i++) if (!usedCharacters.has(i)) available.push(i);
+  if (!available.length) return null;
+  const idx = available[Math.floor(Math.random() * available.length)];
+  usedCharacters.add(idx);
+  return { ...CHARACTERS[idx] };
+}
+
+function teamRating(squad){
+  return Object.values(squad).reduce((sum, card) => sum + (card.rating || 0), 0);
+}
+
+// ===== VISUAL EFFECTS =====
+function shakeScreen(){
+  document.body.classList.remove('shake');
+  void document.body.offsetWidth;
+  document.body.classList.add('shake');
+  setTimeout(() => document.body.classList.remove('shake'), 600);
+}
+
+function burstParticles(x, y, color, count){
+  count = count || 20;
+  for (let i = 0; i < count; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    p.style.background = color;
+    p.style.color = color;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 200;
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1200);
+  }
+}
+
+function confetti(){
+  const colors = ['#ffd36a','#57e6b5','#50b9ff','#bd72ff','#ff4eac','#ffb45c'];
+  for (let i = 0; i < 90; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * .6) + 's';
+    c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+    c.style.opacity = .85;
+    c.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3500);
+  }
+}
+
+function countUp(el, target, duration){
+  duration = duration || 1400;
+  const start = performance.now();
+  function frame(now){
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * eased);
+    if (t < 1) requestAnimationFrame(frame);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(frame);
+}
+
+// Tilt effect on card
+function attachTilt(cardEl){
+  let raf = null;
+  cardEl.addEventListener('mousemove', (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      const r = cardEl.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const rotX = (y - 0.5) * -12;
+      const rotY = (x - 0.5) * 12;
+      cardEl.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px) scale(1.02)`;
+      cardEl.style.setProperty('--mx', (x * 100) + '%');
+      cardEl.style.setProperty('--my', (y * 100) + '%');
+      raf = null;
+    });
+  });
+  cardEl.addEventListener('mouseleave', () => {
+    cardEl.style.transform = '';
+  });
+}
+
+// ===== ВСПЫШКА / TOAST =====
+function summonFlash(rarity){
+  const flash = $('summon-flash');
+  flash.className = rarity === 'mythic' ? 'mythic-flash' : rarity === 'legendary' ? 'legendary-flash' : '';
+  flash.style.display = 'block';
+  flash.style.background = `radial-gradient(circle, ${RARITY_COLORS[rarity]}55 0%, transparent 65%)`;
+  flash.style.animation = 'none';
+  void flash.offsetWidth;
+  flash.style.animation = 'flashFade .7s ease-out';
+  timer(() => { flash.style.display = 'none'; flash.className=''; }, rarity === 'mythic' ? 1400 : 950);
+  if (rarity === 'mythic'){
+    toast('✦ МИФИЧЕСКИЙ ПЕРСОНАЖ ✦', '#ff4eac');
+    shakeScreen();
+    // Burst at center
+    burstParticles(window.innerWidth/2, window.innerHeight/2, '#ff4eac', 40);
+  } else if (rarity === 'legendary'){
+    toast('✧ ЛЕГЕНДАРНЫЙ ПЕРСОНАЖ ✧', '#ffd36a');
+    shakeScreen();
+    burstParticles(window.innerWidth/2, window.innerHeight/2, '#ffd36a', 30);
+  }
+}
+
+let toastTimer = null;
+function toast(msg, color){
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.borderColor = color || 'var(--gold)';
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+// ===== PROGRESS DOTS =====
+function renderProgressDots(){
+  const el = $('progress-dots');
+  if (!el) return;
+  el.innerHTML = '';
+  for (let i = 1; i <= 10; i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if (i < round || (round === 5 && phase !== 'draft')) d.classList.add('done');
+    else if (i === round && phase === 'draft') d.classList.add('active');
+    else if (i <= round) d.classList.add('done');
+    el.appendChild(d);
+  }
+}
+
+// ===== ДРАФТ =====
+function startDraft(){
+  clearTimers();
+  phase = 'draft';
+  round = 0;
+  playerSquad = {};
+  enemySquad = {};
+  currentCard = null;
+  enemyCurrentCard = null;
+  botCard = null;
+  waitingForPlayer = false;
+  usedCharacters = new Set();
+  $('battle-result').style.display = 'none';
+  $('battle-result').classList.remove('lose');
+  nextRound();
+}
+
+function nextRound(){
+  if (round >= 10){ finishDraft(); return; }
+  round++;
+  currentCard = randomCard();
+  botCard = null;
+  waitingForPlayer = true;
+  render();
+}
+
+function placePlayer(slotKey){
+  if (online.roomRef){ submitOnlinePick(slotKey); return; }
+  if (!waitingForPlayer || !currentCard) return;
+  if (playerSquad[slotKey]) return;
+  const placed = currentCard;
+  playerSquad[slotKey] = placed;
+  currentCard = null;
+  waitingForPlayer = false;
+
+  // particles at slot
+  const slot = document.querySelector(`#player-slots .slot[data-stat="${slotKey}"]`);
+  if (slot){
+    const r = slot.getBoundingClientRect();
+    burstParticles(r.left + r.width/2, r.top + r.height/2, RARITY_COLORS[placed.rarity], placed.rarity === 'mythic' ? 30 : placed.rarity === 'legendary' ? 22 : 14);
+  }
+
+  render();
+  animateSlot('player-slots', slotKey);
+  summonFlash(placed.rarity);
+  toast(`Ты: ${placed.name} → ${STAT_NAMES[slotKey]}`, STAT_COLORS[slotKey]);
+
+  timer(botTurn, 900);
+}
+
+function botTurn(){
+  botCard = randomCard();
+  if (!botCard){ nextRound(); return; }
+  render();
+  timer(() => {
+    const emptySlots = STAT_KEYS.filter(k => !enemySquad[k]);
+    if (!emptySlots.length){ botCard = null; nextRound(); return; }
+    let bestSlot = emptySlots[0], bestScore = -Infinity;
+    emptySlots.forEach(k => {
+      const pCard = playerSquad[k];
+      const theirVal = pCard ? pCard[k] : 0;
+      const score = botCard[k] - theirVal;
+      if (score > bestScore){ bestScore = score; bestSlot = k; }
+    });
+    const placed = botCard;
+    enemySquad[bestSlot] = placed;
+    botCard = null;
+
+    const slot = document.querySelector(`#enemy-slots .slot[data-stat="${bestSlot}"]`);
+    if (slot){
+      const r = slot.getBoundingClientRect();
+      burstParticles(r.left + r.width/2, r.top + r.height/2, RARITY_COLORS[placed.rarity], placed.rarity === 'mythic' ? 28 : placed.rarity === 'legendary' ? 20 : 12);
+    }
+
+    render();
+    animateSlot('enemy-slots', bestSlot);
+    summonFlash(placed.rarity);
+    toast(`Бот: ${placed.name} → ${STAT_NAMES[bestSlot]}`, RARITY_COLORS[placed.rarity]);
+    timer(nextRound, 800);
+  }, 800);
+}
+
+function animateSlot(containerId, slotKey){
+  const container = $(containerId);
+  if (!container) return;
+  const slot = container.querySelector('.slot[data-stat="'+slotKey+'"]');
+  if (slot){
+    slot.classList.add('just-placed');
+    timer(() => slot.classList.remove('just-placed'), 700);
+  }
+}
+
+function finishDraft(){
+  phase = 'battle';
+  waitingForPlayer = false;
+  currentCard = null;
+  botCard = null;
+  render();
+  timer(showBattleResult, 600);
+}
+
+// ===== RENDER =====
+function render(){
+  renderPool();
+  renderSlots('player', playerSquad);
+  renderSlots('enemy', enemySquad);
+  renderTopbar();
+  renderProgressDots();
+}
+
+function renderTopbar(){
+  const el = $('phase-badge');
+  if (phase === 'battle' || phase === 'over'){ el.textContent = '⚔ Баттл'; el.className = 'phase battle'; return; }
+  if (online.roomRef){
+    const opponentId = online.role === 'host' ? online.room?.guest : online.room?.host;
+    const opponentPicked = !!(opponentId && online.room?.picks?.[opponentId]);
+    el.textContent = waitingForPlayer ? '▶ ТВОЙ ХОД' : (opponentPicked ? '✓ Оба выбрали' : '⏳ Ход соперника');
+    el.className = waitingForPlayer ? 'phase' : 'phase enemy';
+    return;
+  }
+  if (waitingForPlayer){ el.textContent = '▶ Твой ход'; el.className = 'phase'; }
+  else { el.textContent = '⏳ Ход бота'; el.className = 'phase enemy'; }
+}
+
+function animeClassFor(anime){
+  const t = (anime || '').toLowerCase();
+  if (t.includes('naruto')) return 'anime-naruto';
+  if (t.includes('one piece')) return 'anime-one-piece';
+  if (t.includes('attack')) return 'anime-attack';
+  if (t.includes('demon')) return 'anime-demon';
+  if (t.includes('jujutsu')) return 'anime-jujutsu';
+  if (t.includes('dragon ball')) return 'anime-dragon';
+  if (t.includes('bleach')) return 'anime-bleach';
+  if (t.includes('chainsaw')) return 'anime-chainsaw';
+  if (t.includes('jojo')) return 'anime-jojo';
+  return 'anime-default';
+}
+function initialsOf(name){ return (name || '??').trim().slice(0, 2).toUpperCase(); }
+
+function makeCardElement(card, mode){
+  const div = document.createElement('div');
+  const rarClass = card.shiny ? 'mythic' : card.rarity;
+  const animeClass = animeClassFor(card.anime);
+
+  div.className = 'pool-card ' + animeClass + ' no-image'
+    + (card.rarity === 'legendary' ? ' rarity-legendary reveal-legendary' : card.rarity === 'mythic' ? ' rarity-mythic reveal-mythic' : '')
+    + (mode === 'waiting' ? ' waiting' : ' bot-card');
+
+  div.style.borderColor = card.shiny ? 'var(--mythic)' : RARITY_COLORS[card.rarity];
+
+  div.innerHTML =
+    '<img class="character-portrait" alt="'+card.name+'" loading="eager">'+
+    '<div class="card-aura"></div>'+
+    '<div class="holo"></div>'+
+    '<div class="card-initials">'+initialsOf(card.name)+'</div>'+
+    '<div class="rarity-badge rarity-'+rarClass+'">'+(card.shiny ? '✨ Shiny' : RARITY_NAMES[card.rarity])+'</div>'+
+    '<div class="hidden-badge"><span class="lock">🔒</span>??? РР</div>'+
+    '<div class="p-anime">'+card.anime+'</div>'+
+    '<div class="p-name">'+card.name+'</div>';
+
+  const portrait = div.querySelector('.character-portrait');
+  portrait.onerror = () => {
+    portrait.style.display = 'none';
+    div.classList.add('no-image');
+  };
+  queuePortrait(card, portrait);
+  attachTilt(div);
+  return div;
+}
+
+function renderPool(){
+  const el = $('pool');
+  const label = $('pool-label');
+  el.innerHTML = '';
+  const enemyEl = $('enemy-pool');
+  if (enemyEl) enemyEl.innerHTML = '';
+
+  if (phase === 'battle' || phase === 'over'){
+    label.textContent = 'Баттл';
+    return;
+  }
+  if (online.roomRef){
+    label.textContent = '🎴 Твоя карта';
+    if (waitingForPlayer && currentCard) el.appendChild(makeCardElement(currentCard, 'waiting'));
+    else el.textContent = 'Ход принят';
+    if (enemyCurrentCard && enemyEl){
+      const caption = document.createElement('div');
+      caption.className = 'opponent-caption';
+      caption.textContent = 'КАРТА СОПЕРНИКА';
+      enemyEl.appendChild(caption);
+      enemyEl.appendChild(makeCardElement(enemyCurrentCard, 'bot'));
+    } else if (enemyEl) {
+      enemyEl.textContent = 'Соперник выбирает карту…';
+    }
+  } else if (waitingForPlayer && currentCard){
+    label.textContent = '🎴 Твоя карта — кликни по слоту';
+    el.appendChild(makeCardElement(currentCard, 'waiting'));
+  } else if (botCard){
+    label.textContent = '🤖 Бот получил карту';
+    el.appendChild(makeCardElement(botCard, 'bot'));
+  } else {
+    label.textContent = 'Ждём...';
+  }
+}
+
+function renderSlots(who, squad){
+  const container = $(who + '-slots');
+  container.innerHTML = '';
+  STAT_KEYS.forEach(key => {
+    const card = squad[key];
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (card ? ' filled' : ' empty');
+    if (card && card.shiny) slot.classList.add('shiny');
+    slot.dataset.stat = key;
+    slot.dataset.who = who;
+
+    if (card){
+      slot.innerHTML =
+        '<div class="slot-name">'+STAT_NAMES[key]+'</div>'+
+        '<div class="mini-card no-image">'+
+          '<img class="mini-portrait" alt="" loading="lazy">'+
+          '<div class="mc-initials">'+initialsOf(card.name)+'</div>'+
+          '<div class="mc-name">'+card.name+'</div>'+
+        '</div>';
+      const miniImg = slot.querySelector('.mini-portrait');
+      queuePortrait(card, miniImg);
+      if (!card.shiny) slot.style.borderColor = RARITY_COLORS[card.rarity];
+    } else {
+      slot.innerHTML =
+        '<div class="slot-name">'+STAT_NAMES[key]+'</div>'+
+        '<div class="slot-value">—</div>';
+      if (who === 'player' && phase === 'draft' && waitingForPlayer && currentCard){
+        slot.classList.add('drop-target');
+        slot.onclick = () => placePlayer(key);
+      }
+    }
+    container.appendChild(slot);
+  });
+}
+
+// ===== ФИНАЛЬНЫЙ ОТЧЁТ =====
+function showBattleResult(){
+  phase = 'over';
+
+  const lines = [];
+  let playerWins = 0, enemyWins = 0;
+
+  STAT_KEYS.forEach(key => {
+    const p = playerSquad[key];
+    const e = enemySquad[key];
+    const pv = p ? p[key] : 0;
+    const ev = e ? e[key] : 0;
+    const pR = p ? p.rating : 0;
+    const eR = e ? e.rating : 0;
+    let winner = 0;
+    if (pv > ev){ playerWins++; winner = 1; }
+    else if (ev > pv){ enemyWins++; winner = 2; }
+    lines.push({key, pv, ev, winner, pR, eR, pName: p ? p.name : '—', eName: e ? e.name : '—'});
+  });
+
+  const pTotal = teamRating(playerSquad);
+  const eTotal = teamRating(enemySquad);
+  const playerOverall = pTotal > eTotal;
+  const diff = pTotal - eTotal;
+
+  const resultDiv = $('battle-result');
+  resultDiv.style.display = 'flex';
+  resultDiv.classList.toggle('lose', !playerOverall);
+  $('result-title').textContent = playerOverall ? '🏆 Победа' : '💀 Поражение';
+
+  const linesContainer = $('result-lines');
+  linesContainer.innerHTML = '';
+
+  // Sequential reveal
+  const items = [];
+
+  lines.forEach((l, i) => {
+    const div = document.createElement('div');
+    div.className = 'result-line' + (l.winner === 1 ? ' win' : l.winner === 2 ? ' lose' : '');
+    const badge = l.winner === 1 ? '✅' : l.winner === 2 ? '❌' : '🤝';
+    div.innerHTML =
+      '<div class="stat" style="color:'+STAT_COLORS[l.key]+'">'+STAT_NAMES[l.key]+'</div>'+
+      '<div class="vals">'+
+        '<span class="side-a">'+l.pName+' '+l.pv+' <span class="rr">'+l.pR+' РР</span></span>'+
+        '<span class="vs-mini">VS</span>'+
+        '<span class="side-b">'+l.eName+' '+l.ev+' <span class="rr">'+l.eR+' РР</span></span>'+
+      '</div>'+
+      '<div class="winner-badge">'+badge+'</div>';
+    linesContainer.appendChild(div);
+    items.push(div);
+  });
+
+  // Total block
+  const totals = document.createElement('div');
+  totals.id = 'total-rating-block';
+  const pNum = document.createElement('span');
+  pNum.textContent = '0';
+  const eNum = document.createElement('span');
+  eNum.textContent = '0';
+  totals.innerHTML =
+    '<div class="side player-side">'+
+      '<div class="who">' + (online.roomRef ? ((online.room && online.room.players && online.room.players[online.uid]) || online.nick || 'Твоя команда') : 'Твоя команда') + '</div>'+
+      '<div class="num"><span id="total-p">0</span> <span style="font-size:.45em;opacity:.75">РР</span></div>'+
+    '</div>'+
+    '<div class="vs-mark">VS</div>'+
+    '<div class="side enemy-side">'+
+      '<div class="who">' + (online.roomRef ? ((online.room && online.room.players && online.room.players[online.role === 'host' ? online.room.guest : online.room.host]) || 'Соперник') : 'Команда бота') + '</div>'+
+      '<div class="num"><span id="total-e">0</span> <span style="font-size:.45em;opacity:.75">РР</span></div>'+
+    '</div>';
+  linesContainer.appendChild(totals);
+  items.push(totals);
+
+  // Verdict
+  const verdict = document.createElement('div');
+  verdict.id = 'result-verdict';
+  verdict.className = playerOverall ? 'win' : 'lose';
+  verdict.textContent = playerOverall
+    ? `🏆 Победа по силе команды: +${diff} РР`
+    : `💀 Поражение по силе команды: ${diff} РР`;
+  linesContainer.appendChild(verdict);
+  items.push(verdict);
+
+  // Note
+  const note = document.createElement('div');
+  note.id = 'result-note';
+  note.textContent = `Победы по отдельным категориям: ${playerWins} : ${enemyWins} (справочно)`;
+  linesContainer.appendChild(note);
+  items.push(note);
+
+  // Sequential show
+  items.forEach((el, i) => {
+    setTimeout(() => {
+      el.classList.add('show');
+      if (el === totals){
+        const pEl = document.getElementById('total-p');
+        const eEl = document.getElementById('total-e');
+        countUp(pEl, pTotal, 1400);
+        countUp(eEl, eTotal, 1400);
+      }
+    }, 120 + i * 130);
+  });
+
+  // Confetti / effect
+  setTimeout(() => {
+    if (playerOverall) confetti();
+    else shakeScreen();
+  }, 120);
+}
+
+// ===== СТАРТ =====
+$('btn-start').onclick = () => {
+  if (online.unsubscribe){ online.unsubscribe(); online.unsubscribe = null; }
+  online.roomRef = null; online.code = null; online.role = null; online.room = null;
+  enemyCurrentCard = null;
+  $('menu').classList.add('hidden');
+  $('game').style.display = 'flex';
+  startDraft();
+};
+$('btn-restart').onclick = async () => {
+  $('battle-result').style.display = 'none';
+  if (online.roomRef){
+    try{
+      online.advancing = false;
+      const room = onlineRoomData();
+      if (!room.host || !room.guest) {
+        setOnlineStatus('Нельзя перезапустить матч: второй игрок вышел из комнаты.', true);
+        return;
+      }
+      const cards = {
+        [room.host]: makeOnlineCard(),
+        [room.guest]: makeOnlineCard()
+      };
+      await online.roomRef.update({
+        status:'playing', round:1, cards, picks:{},
+        squads:{[room.host]:{},[room.guest]:{}},
+        updatedAt:firebase.database.ServerValue.TIMESTAMP
+      });
+      setOnlineStatus('Новый матч запущен в комнате ' + online.code + '. Код комнаты не изменился.');
+    }catch(e){
+      setOnlineStatus('Не удалось перезапустить матч: ' + (e.message || e), true);
+    }
+  } else {
+    startDraft();
+  }
+};
+</script>
+</body>
+</html>
